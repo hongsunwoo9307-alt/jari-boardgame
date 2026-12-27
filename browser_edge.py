@@ -11,11 +11,11 @@ with sync_playwright() as pw:
         with p.expect_navigation():
             p.locator(f'[name=away][value="{n}"]').click()
     def copy():
-        p.locator('#copy').click()
+        p.locator('#jr-copy').click()
         p.wait_for_function("document.querySelector('#feedback').textContent.includes('복사했습니다')")
         return p.evaluate('navigator.clipboard.readText()')
     p.locator('#start').fill('18:30')
-    p.locator('#host summary').click()
+    p.locator('#jr-attend').click()
     select_away(8)
     assert p.locator('.changed').count()==1
     assert p.locator('.changed').get_attribute('data-place')=='1-B'
@@ -29,10 +29,11 @@ with sync_playwright() as pw:
     assert sorted(p.locator('.station i').all_text_contents())==['01','02','04','05','06','07']
     select_away(3)
     select_away(8)
+    p.locator('#jr-setup > summary').click()
     p.fill('[name=duration]','100')
     p.locator('form button').click()
-    p.locator('section button').first.click()
-    assert '■' in p.locator('section button').first.inner_text()
+    p.locator('section button[data-sec]').first.click()
+    assert '■' in p.locator('section button[data-sec]').first.inner_text()
     p.locator('aside button').first.click()
     p.emulate_media(media='print')
     assert not p.locator('form').is_visible()

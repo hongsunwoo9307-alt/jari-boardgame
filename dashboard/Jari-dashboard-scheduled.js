@@ -1,4 +1,339 @@
-// Jari dashboard | 6d553cdf84860a3865dfcece06ade56c48f20616 | fetch + scheduled | live footer
+// Jari v0.3 | base 6e53e27d3fa694b4e19913710a9c7ea34bb5310d | fetch + scheduled | weekly comparison
+
+// git:./neon.mjs
+var number = (n) => String(n).padStart(2, "0");
+var escape = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var mark = '<svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#C8A96A"><circle cx="16" cy="16" r="14" stroke-width="3" stroke-dasharray="8 3"/><circle cx="16" cy="16" r="10"/><ellipse cx="16" cy="16" rx="7" ry="4" fill="#c8a96a"/><circle cx="16" cy="9" r="1.6" fill="#c8a96a"/><circle cx="16" cy="23" r="1.6" fill="#c8a96a"/></svg>';
+function controls(v, keys2) {
+  return '<div class="jr-values"><span>' + v.n + "명 · " + v.t + "테이블 · " + v.duration + "분 · " + keys2.filter((k) => v[k]).length + "종</span></div>";
+}
+function verdict(summary, error, present, away, v) {
+  return '<div class="jr-verdict-card" data-status="' + (error ? "partial" : "full") + '" aria-live="polite"><div class="jr-stamp">' + (error ? "!" : "✓") + '</div><div><div class="jr-kicker">' + (error ? "배치 확인" : "오늘의 자리표") + " &nbsp; / &nbsp; " + v.duration + " MIN</div><h1>" + (error ? "전원 배정 불가" : present.length + "명 전원 참여") + "</h1>" + (error ? "" : "<div>" + summary.split(" · ").slice(1).join(" · ") + "</div>") + '</div><a class="edit" href="#settings">조건 변경</a></div><div role="alert">' + error + "</div>" + (error && present.length ? '<div class="jr-tray">전원 배정이 가능할 때까지 ' + present.length + "명 대기<span>아직 배정된 자리가 없습니다.</span><div>" + present.map((i) => "<span>" + number(i) + "</span>").join("") + "</div></div>" : "") + (away.length ? '<div class="jr-restore">결원 · ' + away.map((n) => '<button type="button" aria-pressed="true" aria-label="참가자 ' + number(n) + ' 불참 중, 복귀" data-jr-id="' + n + '">' + number(n) + " 복귀 ↶</button>").join("") + "</div>" : "");
+}
+function table(k, ids, i, j, link2, mins, disabled, g, rank) {
+  const letter = "ABCD"[j], half = Math.ceil(ids.length / 2);
+  const row = (arr) => '<div class="chip-row">' + arr.map((x) => '<button type="button" class="jr-seat-tile" data-jr-id="' + x + '" aria-pressed="false" aria-haspopup="dialog" aria-label="' + letter + " 테이블 참가자 " + number(x) + ' 배정 중, 불참 처리" ' + (disabled ? "disabled" : "") + "><i>" + number(x) + "</i></button>").join("") + "</div>";
+  return '<div class="station lounge" data-place="' + (i + 1) + "-" + letter + '" data-team="' + ids.map(number).join(",") + '">' + row(ids.slice(0, half)) + '<div class="oval-felt"><div class="oval-rail"><small>TABLE ' + letter + " <b>·</b> " + ids.length + '명 배정</small><strong><span class="jr-name">' + link2 + " <em>약 " + mins + "분　·　" + g.low + "–" + g.high + "인용" + (rank ? "　·　AI 언급 " + rank + "위" : "") + "</em></span></strong></div></div>" + row(ids.slice(half).reverse()) + "</div>";
+}
+function rangeChart(cells, from, to) {
+  if (cells.length < 2) return "";
+  const pct = (c) => 100 * c[2] / c[3];
+  const max = pct(cells[0]), min = pct(cells.at(-1));
+  return '<div class="jr-chart"><div class="jr-scale"><span>0%</span><span>50%</span><span>100%</span></div><div class="jr-track" aria-hidden="true" style="--min-pct:' + min + "%;--max-pct:" + max + '%"><div></div>' + cells.map((c) => '<span style="--pct:' + pct(c) + '%"></span>').join("") + "</div><table><caption>언급률 범위 " + min.toFixed(1) + "–" + max.toFixed(1) + "%</caption><thead><tr><th>공통 모델</th><th>언급 / 시행</th><th>비율</th></tr></thead><tbody>" + cells.map((c) => '<tr><th scope="row">' + escape(c[1]) + "</th><td>" + c[2] + " / " + c[3] + "</td><td>" + pct(c).toFixed(1) + "%</td></tr>").join("") + "</tbody></table><div>" + from + " ~ " + to + " 시작 주 합산</div></div>";
+}
+function wire() {
+  const el = (id) => document.getElementById(id);
+  const setup = el("jr-setup"), wide = matchMedia("(min-width:1024px)");
+  const adapt = () => {
+    setup.open = wide.matches || location.hash === "#settings";
+  };
+  adapt();
+  wide.addEventListener("change", adapt);
+  for (const link2 of document.querySelectorAll('a[href="#settings"]')) link2.onclick = () => {
+    setup.open = true;
+    el("settings").querySelector("input[type=number]").focus();
+  };
+  const modal = el("ask-away");
+  document.querySelectorAll("[data-jr-id]").forEach((b) => b.onclick = () => {
+    const apply = () => document.querySelector('[name=away][value="' + b.dataset.jrId + '"]').click();
+    if (b.getAttribute("aria-pressed") === "true") return apply();
+    el("who").textContent = "참가자 " + b.textContent + "번을 불참 처리할까요?";
+    el("away-ok").onclick = () => {
+      modal.close();
+      apply();
+    };
+    el("away-cancel").onclick = () => modal.close();
+    modal.showModal();
+  });
+  el("jr-attend").onclick = () => {
+    const d = document.querySelector("#host details");
+    d.open = true;
+    d.querySelector("summary").focus();
+    d.scrollIntoView({ block: "center" });
+  };
+  const copy = el("jr-copy");
+  copy.disabled = el("copy").disabled;
+  copy.onclick = () => {
+    el("copy").click();
+    if (!el("manual").hidden) el("manual").focus();
+  };
+  const fb = el("feedback"), msg = el("jr-message");
+  new MutationObserver(() => {
+    msg.textContent = fb.textContent;
+    if (!el("manual").hidden) el("manual").focus();
+    setTimeout(() => msg.textContent = "", 4e3);
+  }).observe(fb, { childList: true, subtree: true });
+  document.querySelector(".jr-jump a:last-child").onclick = () => {
+    const d = el("compare");
+    if (d) d.open = true;
+  };
+  const clock = el("jr-clock");
+  for (const source2 of document.querySelectorAll("[data-sec]")) {
+    const b = document.createElement("button");
+    const sync2 = () => {
+      b.textContent = (source2.closest("section") ? source2.closest("section").id.slice(5) + "회 · " : "") + source2.textContent;
+    };
+    sync2();
+    b.onclick = () => source2.click();
+    clock.append(b);
+    new MutationObserver(sync2).observe(source2, { childList: true });
+  }
+}
+var dock = '<dialog id="ask-away" aria-labelledby="who"><h2 id="who"></h2><p>남은 참가자로 자리표를 다시 계산합니다.</p><button id="away-cancel" autofocus>취소</button> <button id="away-ok">불참 처리</button></dialog><div id="quick" aria-label="진행 도구"><div id="jr-message" role="status"></div><button id="jr-attend">불참 재배치</button><button id="jr-copy">공지 복사</button><button onclick="window.print()">인쇄</button></div><script>(' + wire.toString() + ")()<\/script>";
+var ui = `<style>
+:root{--canvas:#f4f1ea;--paper:#fffefb;--inset:#eae5d9;--ink:#181715;--sub:#524e46;--muted:#706b61;--rule:#d6d0c4;--felt:#153b30;--accent:#14532d;--alt:#7c530c;--warn-ink:#a93218;--mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace}
+html{scroll-padding:68px 0 98px}
+body{background:var(--canvas);color:var(--ink);font:15px/1.55 Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.025em;margin:auto;max-width:1280px;padding:0 16px 96px}
+body:before{opacity:.045}
+a,button,summary,select{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #0b5bba;outline-offset:3px}
+button,select,.button,#memory button,#copy{border:1px solid #aba698;min-height:44px;font:700 14px/1.45 inherit;font-family:inherit;font-weight:700;border-radius:8px;letter-spacing:-.03em}
+button:hover{background:var(--ink);color:white}
+header{position:sticky;z-index:8;top:0;background:var(--canvas);height:52px;flex-wrap:nowrap;gap:10px;border-bottom:1.5px solid;padding:0}
+header a{min-height:44px;font-size:13px}header a:first-child{gap:7px;font:800 18px/1.2 Pretendard,sans-serif;letter-spacing:-.07em}header span{font-size:12px;color:var(--accent);border:0;padding:0;font-weight:bold}
+main{display:flex;flex-direction:column;gap:14px;margin:14px 0}
+.jr-rail,#result{width:100%;min-width:0;order:initial}
+#jr-clock{display:none}
+#jr-setup{background:var(--paper);border:1px solid var(--rule);border-radius:9px}
+summary,#host summary,#reality summary,.weekly summary,.intro summary{margin:0;cursor:pointer;min-height:44px;padding:11px 0;font:700 14px/1.6 Pretendard,sans-serif}
+#jr-setup>summary{display:flex;gap:8px;padding:12px 14px;align-items:center}
+#jr-setup>summary span{font-size:13px;color:var(--sub);margin-left:auto;font-weight:500}
+#jr-setup>summary:after{content:"";width:7px;height:7px;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:-3px 1px 0 4px}
+#jr-setup[open]>summary:after{transform:rotate(225deg)}
+form{padding:4px 14px 16px;border:0}form h2{font-size:16px}
+form h2 a,.line a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}
+.inputs{gap:10px}.inputs span,select{border-radius:6px;padding:5px 9px;min-height:44px;border:1px solid #aaa396;background:white}
+.inputs input{min-width:40px;width:76%;font:700 20px var(--mono)}
+.line{padding:6px 0}select{min-width:76px}sub{color:var(--sub)}
+.button,#copy,.gap .try,.weekly .apply{background:var(--felt);color:var(--paper);border:0;border-radius:8px}
+.jr-verdict-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:10px;border:1px solid #b9d4c2;border-left:6px solid #14532d;background:#e6f4ec;color:#14532d;font-size:13px}
+.jr-verdict-card[data-status=partial]{border:1px solid #ebbfad;border-left:6px solid var(--warn-ink);color:var(--warn-ink);background:#fceee9}
+.jr-kicker{font-size:11px;font-weight:bold;letter-spacing:.04em}
+.jr-stamp,.jr-letter{display:grid;flex:none;place-items:center;clip-path:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);width:38px;height:42px;font:bold 23px/1 var(--mono);background:#14532d;color:white}
+.jr-verdict-card[data-status=partial] .jr-stamp{background:var(--warn-ink)}
+.jr-verdict-card h1{font:900 22px/1.45 Pretendard,sans-serif;letter-spacing:-.06em;color:inherit}
+.jr-verdict-card .edit{display:flex;align-items:center;color:inherit;min-height:44px;margin-left:auto;font-size:13px;font-weight:700;text-decoration:underline;white-space:nowrap}
+#result [role=alert]:not(:empty){margin:12px 0 8px;color:var(--warn-ink);font-weight:bold}
+.jr-tray{border:1.5px dashed var(--warn-ink);color:var(--warn-ink);padding:14px;border-radius:8px;font-weight:700}
+.jr-tray>span{display:block;color:var(--sub);font-size:13px;font-weight:400}
+.jr-tray div{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.jr-tray div span{background:#fceee9;border:1px solid #e6b49f;font:700 14px var(--mono);padding:6px;border-radius:5px}
+#host{margin:12px 0 0;border:0;padding:0}
+#host summary,#feedback,#difference,.changed p{color:var(--warn-ink)}
+#start{border:1px solid #afa89d;border-radius:6px;padding:6px 8px;background:var(--paper);min-height:44px;width:134px}
+.roll label{min-height:44px;min-width:56px}.roll input{width:19px;height:19px}
+.jr-restore{display:flex;align-items:center;gap:9px;color:var(--warn-ink);margin-top:10px}
+#result nav{margin:8px 0}#result nav:empty,#result nav:has(a:only-child){display:none}
+nav a,nav a:first-child{min-height:44px;background:var(--inset);color:var(--ink);border-color:var(--felt)}
+section,#round1{padding:0;margin:16px 0;break-inside:auto}
+section h2,#round1 h2{margin:0 0 12px;gap:10px;font-weight:700;font-size:16px}
+section h2 b{display:flex;align-items:center;gap:5px;font:800 17px var(--mono);letter-spacing:-.04em;background:var(--ink);color:#fff;border-radius:4px;padding:5px 8px}
+section h2 b:before{content:"R";font-size:12px;color:#edd59a}
+section h2 button{border:1.5px solid var(--ink);background:var(--paper);box-shadow:0 2px 0 #18171523;padding:6px 11px}
+section h2 button:hover{color:white;background:var(--ink)}
+#result .tables{grid-template-columns:1fr;gap:16px;margin:0}
+.reason{margin:14px 0;font-size:13px;padding:8px 11px;border-left:2px solid #aba695;background:transparent;color:var(--sub)}
+.provenance,.provenance a{color:var(--sub);font-size:12px}
+.gap,.weekly,article{background:var(--paper);border:1px solid var(--rule);border-radius:8px;margin:20px 0;padding:15px;font-size:14px;line-height:1.65}
+.gap .eyebrow,.weekly .edition{color:var(--sub);font-size:12px}
+.gap a,.gap summary,.weekly summary,.weekly a,.undo{color:#164f40}
+.jr-ticket{position:relative;background:#fbf3de;color:#7c530c;border-radius:8px;border:1px solid #dac492;padding:14px}
+.gap .headline,.weekly .headline{font-size:20px;letter-spacing:-.045em;margin:8px 0;line-height:1.4}
+.gap .preview{font-weight:700;color:#684205;font-size:15px;margin-bottom:6px}
+.gap .tools{float:none}.gap .tools:not(:empty){border-top:1.5px dashed #bd9a50;padding-top:12px;margin-top:14px}
+.gap a.try-now,.gap a.try,.weekly a.apply{min-height:44px;display:flex;align-items:center;justify-content:center;background:var(--felt);color:white;border-radius:7px;text-decoration:none;padding:9px 10px;font-weight:bold}
+.jr-ticket:has(.try-now):after,.jr-ticket:has(.try-now):before{content:"";position:absolute;bottom:64px;width:12px;height:12px;border-radius:100%;background:var(--paper);border:1px solid #dac492}
+.jr-ticket:before{left:-7px}.jr-ticket:after{right:-7px}
+.gap details{margin-top:10px}.gap details p{margin:8px 0;color:var(--sub)}
+.gap li{padding:14px 0}.gap .rates{font-size:13px;color:var(--sub)}.gap .try{margin-bottom:8px}
+.jr-chart{padding:14px 0;border-block:1.5px solid;font-size:12px;color:var(--sub);margin:16px 0}
+.jr-scale{display:flex;justify-content:space-between;font:12px var(--mono)}
+.jr-track{position:relative;height:7px;background:var(--inset);margin:9px 5px 12px;border-radius:4px}
+.jr-track div{position:absolute;left:var(--min-pct);width:calc(var(--max-pct) - var(--min-pct));height:100%;background:var(--felt)}
+.jr-track span{position:absolute;top:-2px;width:11px;height:11px;left:var(--pct);transform:translateX(-50%);background:var(--paper);border-radius:100%;border:2px solid var(--felt)}
+.jr-chart table{border-collapse:collapse;width:100%;margin-bottom:6px;color:var(--ink);font-size:13px}
+.jr-chart caption{text-align:left;font-weight:bold;padding:5px 0 10px;font-size:16px}
+.jr-chart :is(td,th){text-align:right;border-bottom:1px solid var(--rule);padding:8px 4px;font-variant-numeric:tabular-nums}
+.jr-chart th:first-child{text-align:left}.jr-chart td{font:13px var(--mono);white-space:nowrap}
+.jr-chart thead{background:var(--inset);font-size:12px}.jr-chart tbody tr:first-child td:last-child{color:#14532d;font-weight:bold}
+#memory button{padding:9px 12px;font-size:14px;background:var(--paper);border-color:var(--ink)}
+#memory button:hover{background:var(--felt);color:white}
+#quick{display:flex;align-items:center;gap:8px;position:fixed;inset:auto 0 0;max-width:1280px;margin:auto;z-index:10;background:var(--paper);padding:9px 16px calc(9px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none}
+#quick button{flex:1;font-size:14px;white-space:nowrap;padding:8px 6px}
+#quick #jr-copy{background:var(--felt);color:white;border:0}#quick #jr-copy:disabled,#copy:disabled{background:var(--inset);color:#655f56;opacity:1}
+#jr-message:not(:empty){position:absolute;bottom:100%;background:var(--ink);color:white;padding:10px 16px;font-size:14px;left:0;right:0}
+@media(max-width:1023px){
+#host:not(:has(details[open])){margin:0}#host .hostbar{margin-top:12px}#host .hostbar #copy{display:none}
+#host details:not([open]){display:none}#host .hostbar label{display:flex;align-items:center;gap:10px}
+
+#result #round1{margin-top:10px}
+}
+@media screen and (max-width:719px){
+#result .tables{gap:12px}
+#result .station.jr-table-felt{padding:8px}
+.jr-table-inner{padding:9px}
+.station.jr-table-felt strong{padding-bottom:5px;gap:10px}
+#round1 h2,section h2{margin-bottom:8px}
+.jr-seat-tile{padding:7px 8px;gap:4px}
+.jr-seat-tile span{white-space:nowrap;font-weight:600}
+}
+@media(max-width:359px){
+header{gap:6px}header a:first-child{font-size:17px;gap:4px}header a:nth-child(2),header span{font-size:11px}
+#jr-setup>summary{padding:10px;gap:6px}#jr-setup>summary span{font-size:12px}
+.jr-verdict-card{padding:11px;gap:8px}.jr-verdict-card h1{font-size:20px}.jr-verdict-card .edit{font-size:12px}
+.jr-seats{grid-template-columns:1fr}.jr-name{display:flex;flex-direction:column;align-items:start;gap:3px}
+.jr-name a{font-size:18px}.jr-table-inner{padding:10px}
+.jr-chart :is(td,th){font-size:12px;padding:7px 2px}.jr-chart td{white-space:normal}
+}
+@media(min-width:720px){#result .tables{grid-template-columns:repeat(2,minmax(0,1fr))}.station:only-child{grid-column:1/-1}.jr-seat-tile{padding:8px}}
+@media(min-width:1024px){
+main{display:grid;grid-template-columns:360px minmax(0,1fr);align-items:start;gap:32px;margin:26px 0}
+.jr-rail{position:sticky;top:68px;max-height:calc(100dvh - 160px);overflow-y:auto;padding-right:4px}
+#jr-clock:not(:empty){display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#jr-clock button{background:var(--felt);color:white;border:0;flex:auto}
+#jr-setup summary{font-size:16px}
+#result .jr-verdict-card{padding:18px 20px;gap:18px}.jr-verdict-card h1{font-size:24px}
+#host .hostbar #copy{display:none}#host{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+#host details[open]{flex-basis:100%}.hostbar{gap:20px}
+#quick{justify-content:flex-end}#quick button{flex:0 1 165px}
+.gap{display:grid;grid-template-columns:1fr 1fr;gap:22px}.gap:has(details[open]){display:block}
+.gap details:not([open]){display:grid;align-content:center;margin:0}.gap details:not([open]) summary{padding:16px 10px;border-block:1px solid var(--rule);font-size:16px}
+.gap details>ul{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{
+header,footer{position:static}body{padding:0;background:white}main{display:block;margin:0}
+.jr-rail,#quick,.gap,.weekly,#host,.edit,.jr-restore,.jr-seat-tile span,.jr-seat-tile svg,.jr-stamp{display:none!important}
+#result .tables{grid-template-columns:1fr 1fr}
+.station.jr-table-felt,.station.jr-table-felt:nth-child(even),.jr-verdict-card,.jr-letter,.station .jr-seat-tile,section h2 b{background:white!important;color:black!important;box-shadow:none;border:1px solid #777}
+.jr-letter{clip-path:none}.jr-name em,.jr-name small,.jr-name a,.station.changed p,section h2 b:before{color:black}
+.station button.jr-seat-tile{display:flex!important;min-height:32px;padding:4px 10px}
+.jr-table-inner{border:0}.jr-seats{grid-template-columns:1fr 1fr}
+}
+.jr-jump{display:flex;gap:12px;justify-content:space-between;border-bottom:1px solid var(--rule)}.jr-jump a{min-height:44px;display:grid;place-items:center;font-weight:bold;font-size:14px;text-decoration:underline}.jr-jump a:last-child{color:var(--accent)}
+@media print{.jr-jump{display:none}}
+@media screen{
+:root{color-scheme:dark;--canvas:#0B0F12;--paper:#12181D;--ink:#F4F0E6;--rule:#242E36;--inset:#1c262c;--muted:#9ca6ae;--sub:#b1bcc4;--felt:#5eb3b8;--accent:#c8a96a;--warn-ink:#f0967f;--alt:#e4c485}
+html{background:var(--canvas)}
+body{background:radial-gradient(ellipse at 55% 340px,#142024 0,transparent 550px);color:var(--ink)}
+body:before{display:none}
+body :is(h1,h2,h3,p,form,footer,header,a,b,strong,summary,label,details,article,section,select,input,button,textarea,aside){color:inherit;background-color:transparent;border-color:var(--rule)}
+body :is(a,button,summary,select,input):focus-visible{outline:3px solid #fff6cd!important;outline-offset:3px}
+button,select,.inputs span,#start,#memory button,#quick button{background:var(--paper);color:var(--ink);border:1px solid #35434b;border-radius:8px}
+button:hover,#quick button:hover,#memory button:hover{background:#23353a;color:white}
+header{height:48px;background:var(--canvas);border-bottom:1px solid var(--rule)}
+header a:first-child{color:var(--ink);font-size:19px}
+header a:nth-child(2){color:var(--muted)}
+main{margin-top:0;gap:0}
+#jr-setup{background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0}
+#jr-setup>summary{padding:9px 2px}
+#jr-setup>summary span{color:#c4cdd2}
+form,.line,.inputs label,.inputs input,.inputs span input{color:var(--ink)}
+form{padding-inline:0}form h2 a,.line a{color:var(--ink)}
+#result .jr-verdict-card{border:0;border-radius:0;background:none;padding:12px 0 5px;gap:10px;color:var(--ink)}
+.jr-stamp{clip-path:none;width:25px;height:25px;border:1px solid var(--felt);color:var(--felt);background:none;border-radius:50%;font-size:15px}
+.jr-verdict-card>div:nth-child(2){display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
+.jr-verdict-card>div:nth-child(2)>div:last-child{color:var(--muted);font-size:12px}
+.jr-verdict-card h1{font-size:20px;margin:0}.jr-kicker{display:none}
+.jr-verdict-card .edit{color:var(--accent);text-decoration:none}
+#result .jr-verdict-card[data-status=partial],.jr-verdict-card[data-status=partial] .jr-stamp{color:var(--warn-ink);background:none;border-color:var(--warn-ink)}
+#host .hostbar{margin-top:0}#host{margin:0}
+#host details,.roll label,.roll label:has(:checked){background:var(--paper);color:var(--ink)}
+section h2 b{background:none;color:var(--accent);padding:0}
+section h2 button,#jr-clock button,#quick #jr-copy,.button,.gap a.try-now,.gap a.try,.weekly a.apply,#away-ok{background:var(--accent);color:#101416;font-weight:800;box-shadow:none;border:0;border-radius:8px}
+#quick{padding-block:6px calc(6px + env(safe-area-inset-bottom))}
+#quick #jr-copy:disabled{color:var(--muted)}
+#jr-message:not(:empty){color:var(--canvas)}
+#result .tables{gap:20px;padding:0;align-items:start}
+.chip-guide{font-size:12px;color:var(--muted);text-align:center;margin:6px auto 13px}
+#result .station.lounge{--rim:#C8A96A;display:flex;align-items:center;flex-direction:column;width:100%;max-width:380px;padding:0;margin:0 auto;border:0;background:none;box-shadow:none;color:var(--ink);position:relative;isolation:isolate}
+#result .station.lounge:nth-child(even){--rim:#5EB3B8}
+.oval-felt{width:100%;min-height:112px;display:flex;padding:6px;border-radius:999px;background:radial-gradient(ellipse,#154738,#0C2B21);border:2px solid #1c242a;box-shadow:0 10px 26px #0009,inset 0 0 0 1px #5c6058,inset 0 0 17px #0007}
+.oval-rail{width:100%;border-radius:inherit;border:1px solid var(--rim);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:11px 5px;gap:0}
+.oval-rail small{font:700 12px/1.2 var(--mono);letter-spacing:.065em;color:var(--rim)}
+.oval-rail .spec{font-size:12px;color:#d2dfd8;line-height:1.3}
+#result .station.lounge strong{padding:0;background:none;border:0;box-shadow:none;margin:0;display:block;color:var(--ink);font:800 18px/1.25 Pretendard,sans-serif;letter-spacing:-.04em}
+.lounge .jr-name{display:block}.lounge .jr-name a{color:var(--ink);display:grid;place-items:center;min-height:44px}
+.chip-row{display:flex;align-items:center;justify-content:space-evenly;width:min(82%,300px);position:relative;z-index:1;gap:5px}
+.chip-row:first-child{margin-bottom:-14px}.oval-felt+.chip-row{margin-top:-14px}
+#result .chip-row .jr-seat-tile{flex:none;position:relative;display:grid;place-items:center;width:46px;height:46px;min-height:46px;min-width:46px;border-radius:50%;padding:0;margin:0;background:repeating-conic-gradient(from -8deg,var(--rim) 0 17deg,#141a1f 17deg 45deg);border:1px solid var(--rim);box-shadow:0 3px 0 #06090b,0 5px 9px #0008,inset 0 0 0 1px #0003;opacity:1}
+#result .station.lounge button i{display:grid;place-items:center;width:calc(100% - 10px);height:calc(100% - 10px);background:#141a1f;border:1px solid var(--rim);border-radius:50%;color:var(--ink);font:800 16px var(--mono);box-shadow:0 0 0 1px #101519;margin:0}
+#result .chip-row button:enabled:hover i{background:#263339}
+#result .station.changed .oval-felt{outline:2px dashed var(--rim);outline-offset:3px}
+.station.changed p{color:#f5d6a3}
+.jr-tray{border:0;border-block:1px dashed #e07a5f;border-radius:0;padding:12px 0}
+.jr-tray div span,.jr-restore button{border-radius:50%;display:grid;place-items:center;width:44px;height:44px;border:2px dashed #e07a5f;color:#ffc5b6;background:#201818}
+.jr-restore button{border-radius:24px;width:auto}
+#ask-away{background:var(--paper);color:var(--ink);border:1px solid #47545a;padding:22px;border-radius:14px;max-width:92vw}
+#ask-away::backdrop{background:#000a}
+#ask-away h2{font-size:18px}#ask-away p{font-size:14px;color:var(--sub)}
+#ask-away button{min-width:90px}
+.reason{border:0;border-top:1px solid var(--rule);margin:18px 0 0;padding:12px 0;color:var(--sub)}
+.gap,.weekly,article,.jr-ticket,#memory,.intro,footer,.gap li,.gap .tools,.undo{background:transparent;border:0;border-radius:0;box-shadow:none;color:var(--ink);padding-inline:0;border-color:var(--rule)}
+.gap,.weekly,article,.gap li,.gap .tools,.intro,footer{border-top:1px solid var(--rule)}
+.jr-ticket{padding:0}.jr-ticket:before,.jr-ticket:after{display:none}
+.gap .preview,.gap .headline,.weekly .headline{color:var(--ink)}
+.gap a,.weekly a,.weekly summary,.gap summary,.undo,.jr-jump a,article a,footer a,.provenance a,.jr-chart tbody tr:first-child td:last-child{color:var(--accent)}
+.gap li,.weekly li,.gap details,.gap details summary,#reality,.weekly details,.intro summary{background:none;color:var(--ink);border-color:var(--rule)}
+.gap .try,.weekly a.apply{min-height:44px}
+nav a,nav a:first-child{background:var(--paper);border-color:var(--rule);color:var(--ink)}
+@media(max-width:719px){
+#result:has(#round1) #host:not(:has(details[open])){float:left;position:relative;z-index:1}
+#host .hostbar label{font-size:13px;gap:5px}
+#start{width:118px;padding-inline:3px}
+#result #round1{margin-top:0}
+#result #round1 h2{justify-content:flex-end;gap:7px;font-size:13px;margin:0;height:44px}
+#round1 h2 b{display:none}#round1 h2 button{font-size:13px;padding:6px 9px;margin:0}
+#result:has(nav a:nth-child(2)) #host{float:none}
+.chip-guide{clear:both}
+}
+@media(max-width:359px){
+#result .chip-row .jr-seat-tile{width:44px;height:44px;min-width:44px;min-height:44px}
+#round1 h2 button{font-size:12px;padding:5px}
+#result #round1 h2{gap:4px;font-size:12px}
+.jr-verdict-card h1{font-size:18px}
+#host .hostbar label{font-size:0;gap:0}
+}
+@media(min-width:1024px){
+main{grid-template-columns:320px minmax(0,1fr);gap:44px;margin-top:20px}
+.jr-rail{background:var(--paper);padding:16px;border-radius:12px}
+#result .jr-verdict-card h1{font-size:26px}
+#result .tables{gap:28px}#result .station.lounge{max-width:410px}
+.oval-felt{min-height:148px}.oval-rail{gap:5px}
+.chip-guide{margin:14px 0 22px}
+#result .station.lounge strong{font-size:21px}
+}
+}
+@media print{
+.chip-guide,#ask-away{display:none!important}
+#result .station.lounge{background:white!important;color:black!important;border:1px solid black;padding:10px;break-inside:avoid}
+.chip-row{display:flex;justify-content:space-evenly}.oval-rail{text-align:center}
+#result .station.lounge button.jr-seat-tile{display:flex!important;background:white;color:black}
+#result .station.lounge button i{color:black;background:white}
+}
+@media screen{.lounge .jr-name em{display:block;color:#d2dfd8;font:12px/1.3 Pretendard,sans-serif;letter-spacing:0}}
+@media screen{
+body header{background:#0b0f12}
+#result .station.lounge strong{min-height:0}
+.oval-rail small b{font:inherit}
+.oval-rail small{display:block;line-height:16px}
+.oval-rail{padding:10px 4px}
+body .context{background:var(--paper);color:var(--ink);border-color:var(--accent)}
+body .line{border-color:var(--rule)}
+#result .jr-tray div{display:grid;grid-template-columns:repeat(4,44px);gap:8px 12px}
+#result .jr-tray{margin-bottom:12px}
+@media(min-width:480px){#result .jr-tray div{grid-template-columns:repeat(8,44px)}}
+#result .jr-restore{flex-wrap:wrap}
+#result .jr-restore button{min-height:44px}
+#result .jr-restore button:focus-visible{outline-color:white}
+#result .station.lounge .oval-rail small b{font-size:12px;line-height:16px}
+#result .station.lounge .oval-rail{gap:0}
+#result .station.lounge strong .jr-name a{line-height:1.15}
+@media(max-width:719px){#result .station.lounge .oval-felt{min-height:120px}#result .tables{gap:22px}}
+}
+@media print{.station.lounge strong,.station.lounge:nth-child(even) strong{background:white;color:black;border:0;box-shadow:none;min-height:0}.lounge .jr-name em{display:block;font-size:12px}.lounge .jr-name{display:block}}
+@media screen{#result button[data-sec]:is(:hover,:focus,:active),#result aside button[data-sec]{background:var(--accent);color:#101416}}
+@media screen{body .weeknote{background:var(--paper);border-color:var(--rule);color:var(--ink);padding:14px}#result .station.changed strong{outline:0}}@media screen and (max-width:719px){#feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+</style>`;
 
 // git:./generated.mjs
 var generated_default = { "pages": { "/": `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2770,11 +3105,215 @@ one-refresh", "ticket-to-ride-europe"], { "carcassonne": 2, "just-one-refresh": 
 -sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml"], { "spot-it-classic-eco-sleeve-ml": 4 }, 8, 32, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 3, "just-one-refresh": 1 }, 9, 31, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 3, "ticket-to-ride-europe": 1 }, 8, 29, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 3, "pandemic": 1 }, 8, 28, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 2 }, 10, 30, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 1, "ticket-to-ride-europe": 1 }, 9, 28, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 1, "pandemic": 1 }, 9, 27, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 2, "ticket-to-ride-europe": 2 }, 8, 26, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "ticket-to-ride-europe": 1, "pandemic": 1 }, 8, 25, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "pandemic": 2 }, 8, 24, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 3 }, 11, 29, 15], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 2, "ticket-to-ride-europe": 1 }, 10, 27, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 2, "pandemic": 1 }, 10, 26, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "ticket-to-ride-europe": 2 }, 9, 25, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "ticket-to-ride-europe": 1, "pandemic": 1 }, 9, 24, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "pandemic": 2 }, 9, 23, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 3 }, 8, 23, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 2, "pandemic": 1 }, 8, 22, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 1, "pandemic": 2 }, 8, 21, 45], [["spot-it-classic-eco-sleeve-ml", "pandemic", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "pandemic": 3 }, 8, 20, 45], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "just-one-refresh"], { "just-one-refresh": 4 }, 12, 28, 15], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "ticket-to-ride-europe"], { "just-one-refresh": 3, "ticket-to-ride-europe": 1 }, 11, 26, 45], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "pa\
 ndemic"], { "just-one-refresh": 3, "pandemic": 1 }, 11, 25, 45], [["just-one-refresh", "just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "just-one-refresh": 2, "ticket-to-ride-europe": 2 }, 10, 24, 45], [["just-one-refresh", "just-one-refresh", "ticket-to-ride-europe", "pandemic"], { "just-one-refresh": 2, "ticket-to-ride-europe": 1, "pandemic": 1 }, 10, 23, 45], [["just-one-refresh", "just-one-refresh", "pandemic", "pandemic"], { "just-one-refresh": 2, "pandemic": 2 }, 10, 22, 45], [["just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "just-one-refresh": 1, "ticket-to-ride-europe": 3 }, 9, 22, 45], [["just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "just-one-refresh": 1, "ticket-to-ride-europe": 2, "pandemic": 1 }, 9, 21, 45], [["just-one-refresh", "ticket-to-ride-europe", "pandemic", "pandemic"], { "just-one-refresh": 1, "ticket-to-ride-europe": 1, "pandemic": 2 }, 9, 20, 45], [["just-one-refresh", "pandemic", "pandemic", "pandemic"], { "just-one-refresh": 1, "pandemic": 3 }, 9, 19, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "ticket-to-ride-europe": 4 }, 8, 20, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "ticket-to-ride-europe": 3, "pandemic": 1 }, 8, 19, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic", "pandemic"], { "ticket-to-ride-europe": 2, "pandemic": 2 }, 8, 18, 45], [["ticket-to-ride-europe", "pandemic", "pandemic", "pandemic"], { "ticket-to-ride-europe": 1, "pandemic": 3 }, 8, 17, 45], [["pandemic", "pandemic", "pandemic", "pandemic"], { "pandemic": 4 }, 8, 16, 45]], "fields": [["n", "참가 인원", 2, 24, "명"], ["t", "테이블", 1, 4, "개"], ["age", "최연소", 1, 100, "세"], ["duration", "진행 시간", 15, 240, "분"]], "defaults": { "n": 8, "t": 2, "age": 10, "duration": 60, "dixit-2021-refresh": 0, "splendor": 1, "azul": 1, "carcassonne": 0, "spot-it-classic-eco-sleeve-ml": 0, "just-one-refresh": 0, "ticket-to-ride-europe": 1, "pandemic": 0 }, "intro": '<div class="intro"><p>가족 모임에서 누가 어느 테이블에 앉을지 정해 보세요. 인원과 나이, 보유 게임 수량과 시간을 맞춘 뒤 전원이 참여할 수 있는 조합을 비교합니다.</p>\n    <details id="example"><summary>고정 예시 배치표 보기 · 8명, 2테이블</summary>\n    <table><caption>사용법 예시 · 아래 계산 결과와 별개입니다</caption>\n    <thead><tr><th>탁자</th><th>게임</th><th>참가자 번호</th></tr></thead>\n    <tbody><tr><th>A</th><td>스플렌더</td><td>01 · 02 · 03 · 04</td></tr>\n    <tr><th>B</th><td>아줄</td><td>05 · 06 · 07 · 08</td></tr></tbody></table>\n    <p>최연소 10세, 각 1세트, 60분 행사에서 약 45분을 함께 배정한 예시입니다.</p></details></div>' };
 
+// git:./reality.mjs
+var { catalog, choices } = generated_default;
+var category = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
+function route(v, present, start, include) {
+  const q = new URLSearchParams({ ...v, start });
+  if (include) q.set("include", include);
+  for (let i = 1; i <= v.n; i++) if (!present.includes(i)) q.append("away", i);
+  return "/?" + q + "#result";
+}
+function reality(v, present, ev, first, start, plan2, include) {
+  const keys2 = Object.keys(catalog).filter((k) => ev?.games[k]?.rank > 0).sort((a, b) => ev.games[a].rank - ev.games[b].rank);
+  const cancel = include ? '<a class="undo" href="' + route(v, present, start, "") + '">1회차 ' + catalog[include].name + " 고정 해제 ×</a>" : "";
+  if (!keys2.length) return cancel + '<div class="weeknote">비교 가능한 순위 자료 없음 · 사양만 적용</div>';
+  const n = present.length;
+  const modelIds = (k) => ev.games[k].cells.filter((c) => c[3] > 0 && Number.isInteger(c[2]) && c[2] >= 0 && c[2] <= c[3]).map((c) => c[0]);
+  const ids = keys2.map((k) => new Set(modelIds(k)));
+  const shared = [...ids[0]].filter((id) => ids.every((set) => set.has(id)));
+  const esc2 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const rate = (c) => 100 * c[2] / c[3];
+  const fmt = (c) => esc2(c[1]) + " " + c[2] + "/" + c[3] + " (" + rate(c).toFixed(1) + "%)";
+  const sets = choices.filter((c) => c[2] <= n && n <= c[3] && c[0].every((k) => catalog[k].age <= v.age));
+  const results = keys2.map((k) => {
+    const game = catalog[k], g = ev.games[k];
+    const url = g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category;
+    const hits = [];
+    for (const [ks, qty, , , mins] of sets) {
+      if (!qty[k]) continue;
+      const diff = [];
+      if (ks.length > v.t) diff.push(["t", ks.length, "테이블 " + ks.length + "개"]);
+      if (mins > v.duration) diff.push(["duration", mins, mins - v.duration + "분 추가"]);
+      for (const [key, count2] of Object.entries(qty)) if (count2 > v[key]) diff.push([key, count2, catalog[key].name + " " + (count2 - v[key]) + "상자 추가"]);
+      if (diff.length === 0) {
+        hits.unshift(null);
+        break;
+      }
+      if (diff.length === 1 && diff[0][1] <= ({ duration: 240, t: 4 }[diff[0][0]] || 4)) hits.push(diff[0]);
+    }
+    const ok = hits[0] === null, chosen = first?.tables.some(([id]) => id === k);
+    const reason = [!v[k] ? "미보유" : "", game.age > v.age ? game.age + "세 이상" : "", game.minutes > v.duration ? "약 " + game.minutes + "분 필요" : "", n < game.low ? "최소 " + game.low + "명" : ""].filter(Boolean).join(" · ") || "현재 조건에서 다른 테이블까지 배정 불가";
+    const change = ok ? null : hits.sort((a, b) => a[0] === b[0] ? a[1] - b[1] : a[0] === "duration" ? -1 : b[0] === "duration" ? 1 : 0)[0];
+    const next = change ? { ...v, [change[0]]: change[1] } : v;
+    const trial = ok || change ? plan2(next, present, ev, null, k, true).rounds[0] : null;
+    const seated = trial?.tables.flatMap((t) => t[1]);
+    const verified = !!trial && trial.tables.some((t) => t[0] === k) && seated.length === n && present.every((id) => seated.includes(id));
+    const action = verified && !chosen ? '<a class="try" href="' + route(next, present, start, k) + '">' + (change ? change[2] + " 가정" : game.name + " 포함") + " · 배정 보기 →</a>" : "";
+    const cells = shared.map((id) => g.cells.find((c) => c[0] === id && c[3] > 0)).sort((a, b) => rate(b) - rate(a));
+    const gap = cells.length >= 2 ? rate(cells[0]) - rate(cells.at(-1)) : null;
+    const details = gap === null ? "공통 모델 2개 미만 · 차이 계산 제외" : fmt(cells[0]) + " ↔ " + fmt(cells.at(-1)) + " · " + gap.toFixed(1) + "%p";
+    const badge = chosen ? "배정됨" : ok ? "배정 가능" : change?.[0] === "duration" ? "전원 배치에 약 " + change[1] + "분 필요" : change?.[0] === "t" ? "테이블 " + change[1] + "개 필요" : reason;
+    const why = verified && !chosen ? '<div class="proof">' + trial.tables.map(([id, ids2]) => catalog[id].name + " " + ids2.length + "명").join(" + ") + " · 약 " + trial.b + "분</div>" + action : !ok ? "조건 하나만 바꾼 전원 배치 미확인" : "";
+    return { ok, change, verified, action, k, gap, details, cells, url, trial, next, html: '<li><div><a href="' + url + '">' + game.name + " " + g.rank + "위 ↗</a> · " + badge + "</div>" + why + '<div class="rates">' + details + "</div></li>" };
+  });
+  const near = results.find((r) => r.change && r.verified);
+  const alt = results.find((r) => r.ok && r.action);
+  const peak = results.filter((x) => x.gap !== null).sort((a, b) => b.gap - a.gap)[0];
+  const count = results.filter((r) => r.ok).length;
+  const headline = include ? first ? catalog[include].name + " 포함 " + n + "명 · 약 " + first.b + "분" : "고정 조건에서 전원 배치 불가" : near ? near.change[2] + " 시 " + n + "명 · 약 " + near.trial.b + "분" : alt ? catalog[alt.k].name + "도 지금 배정 가능" : count ? "현재 조건에서 " + count + "종 배정 가능" : "현재 조건에 맞는 순위 게임 없음";
+  return cancel + '<div class="gap"><div class="jr-ticket"><div class="eyebrow"><a href="' + category + '">GenRank.com ↗</a> · ' + ev.week + ' 시작 주</div><div class="headline">' + headline + "</div>" + (!include && near ? '<div class="preview">' + near.trial.tables.map(([id, ids2]) => catalog[id].name + " " + ids2.length + "명").join(" + ") + " 배정안</div>" : "") + "<div>등록 8종 중 순위 확인 " + keys2.length + "종 · 현재 배정 가능 " + count + '종</div><div class="tools">' + (!include && near ? '<a class="try-now" href="' + route(near.next, present, start, near.k) + '">이 조건으로 보기 →</a>' : "") + '</div></div><details id="reality"><summary>탈락 이유와 대안</summary><p>고정 게임을 바꿔 가며 첫 회에 각 게임을 포함해 전원을 다시 배정했습니다. 나이와 인원은 바꾸지 않습니다. 추가 상자는 확보를 가정합니다.</p>' + (peak ? "<p><b>모델 간 언급률 차이 · 공통 모델 " + shared.length + '개</b><br><a href="' + peak.url + '">' + catalog[peak.k].name + " ↗</a> · " + peak.details + "</p>" + rangeChart(peak.cells, ev.from, ev.to) : "") + "<p>순위는 " + ev.week + " 시작 주, 언급률은 " + ev.from + " ~ " + ev.to + " 시작 주 합산입니다. 한국 베이비 및 키즈 질문에서 모델 간 차이를 비교합니다. 재미나 수요를 뜻하지 않습니다.</p><ul>" + results.map((r) => r.html).join("") + "</ul>같은 모임에서 각 게임을 따로 검증했습니다. 모든 게임을 동시에 할 수 있다는 뜻은 아닙니다.</details></div>";
+}
+var paper = `<style>
+.weekly b,.gap b{font:700 14px/1.5 "Noto Sans CJK KR",sans-serif;color:var(--ink);letter-spacing:0}
+.gap details,.weekly details{margin:0;padding:0}.weekly .pair b{font-size:13px}.weekly li:first-child{font-size:12px}
+.gap .preview{color:#7d411f;margin:4px 0}.gap .headline{margin-top:5px}.gap .rates{font-variant-numeric:tabular-nums}
+body{background:#f8f7f4;font-variant-numeric:tabular-nums}
+.gap,.weeknote{background:white;border:1px solid #dddcd4;border-top:3px solid var(--ink);padding:13px 16px 4px;line-height:1.65;font-size:13px;border-radius:4px}
+.gap .headline{font-weight:700;letter-spacing:-.8px;font-size:20px}
+.gap .eyebrow{color:#596960;font-size:12px}
+.gap a,.gap summary,.undo{color:#a33b1e;text-decoration:underline;text-underline-offset:3px}
+.gap .tools{float:right}.gap .try-now{display:inline-block;padding:11px 0;font-size:14px;font-weight:bold;color:var(--ink)}.gap summary{padding:11px 0;font-size:14px}
+.gap ul{padding:0;list-style:none}.gap li{border-top:1px solid #dadbd1;padding:13px 0}.gap li>div:first-child{font-weight:bold;font-size:15px}
+.gap .rates{color:#54605a;margin-top:6px;font-size:12px}.gap .try{display:block;background:#17473b;padding:11px;color:white;text-decoration:none;text-align:center;border-radius:5px;margin-top:8px}
+.undo{display:block;padding:12px;background:#f5e6cd}.weekly{margin:16px 0}
+#quick{display:none}
+@media screen and (max-width:800px){#quick{position:sticky;bottom:7px;display:flex;padding:4px;gap:5px;background:#f8f7f4;border:1px solid #d1d4ca;border-radius:9px;z-index:3;box-shadow:0 2px 10px #143f3720}
+#quick a{display:block;flex:1;text-align:center;padding:11px 0;font-size:14px}#quick a:last-child{background:var(--ink);border-radius:6px;color:white}
+body{padding-bottom:12px}#result>p{margin-bottom:9px}.gap .headline{font-size:18px}.gap .headline+div{font-size:13px}.gap details>summary{margin:0}.gap .preview{margin:0 0 3px}#result>nav:empty{display:none}#host{margin-top:5px;padding-top:6px;border:0}
+#host summary{margin:0}#result nav{margin:4px 0}#round1{padding-top:5px}#round1 h2{margin:5px 0}.tables{margin-top:10px}
+#settings{scroll-margin-top:10px}#settings details:not([open]){padding:12px 0}
+}
+@media print{.gap,.undo,#quick,.weeknote{display:none}}
+</style>`;
+
+// git:./compare-week.mjs
+var { catalog: catalog2 } = generated_default;
+var category2 = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
+var brand = (g) => g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category2;
+var names = (t) => t.map(([k]) => catalog2[k].name).join(" · ");
+var delta = (a, b) => b.flatMap(([k, ids], i) => JSON.stringify(a[i]) === JSON.stringify([k, ids]) ? [] : [String.fromCharCode(65 + i) + " 테이블 · " + catalog2[a[i][0]].name + " → " + catalog2[k].name]);
+var line = (l, t) => '<div class="pair"><span>' + l + "</span><b>" + names(t) + "</b></div>";
+function compare(v, people, ev, first, plan2, stockOnly, start, include) {
+  if (!first) return "";
+  const simple = plan2(v, people, null).rounds[0].tables;
+  if (!ev) return '<div id="compare" class="weekly">주간 자료 없음 · 인원과 게임 사양으로만 배정했습니다.</div>';
+  const live = stockOnly ? plan2(v, people, ev).rounds[0] : first;
+  const changed = delta(simple, live.tables);
+  const pool = live.pool;
+  const adjacent = Date.parse(ev.week) - Date.parse(ev.previous) === 6048e5;
+  const valid = adjacent && pool.every((k) => ev.games[k]?.prior > 0 && ev.games[k].rank > 0);
+  let weekChanged = false, history = "두 주의 연속 순위가 모든 후보에 있어야 비교할 수 있습니다.";
+  if (valid) {
+    const [a, b] = ["prior", "rank"].map((key) => plan2(v, people, ev, key).rounds[0].tables);
+    const diff = delta(a, b);
+    weekChanged = diff.length > 0;
+    history = "<b>주간 순위만 적용한 1회차</b>" + line(ev.previous, a) + line(ev.week, b) + "<p>" + (diff.length ? diff.join(" / ") : "두 주의 배정이 같습니다.") + "</p>당시 운영 기록이 아닌 동일 조건 재계산입니다. 게임별 순위의 평균이 낮은 조합을 고릅니다. 동률은 예상 시간과 목록 순으로 정합니다.";
+  }
+  const rows = pool.map((k) => {
+    const g = ev.games[k];
+    if (!g) return "<li>" + catalog2[k].name + " · 자료 없음</li>";
+    const change = g.prior ? g.prior - g.rank : null;
+    return '<li><a href="' + brand(g) + '">' + catalog2[k].name + " ↗</a><span>" + (g.prior || "—") + " → " + g.rank + "위</span><b>" + (change === null ? "이전 없음" : change === 0 ? "유지" : Math.abs(change) + (change > 0 ? " 상승" : " 하락")) + "</b></li>";
+  }).join("");
+  const params = new URLSearchParams({ ...v, start });
+  for (let i = 1; i <= v.n; i++) if (!people.includes(i)) params.append("away", i);
+  if (include) params.set("include", include);
+  if (!stockOnly) params.set("policy", "stock");
+  const href = "/?" + params + "#result";
+  const badge = valid ? !weekChanged ? "주별 순위만 적용하면 동일" : "주별 순위만 적용하면 변경" : "주간 비교 제한";
+  const summary = live.why.includes("평균 순위 변화") && changed.length && live.why.endsWith("우선") && !live.why.includes("모델") ? "평균 순위 변화 " + [simple, live.tables].map((t) => {
+    const ids = [...new Set(t.map(([k]) => k))];
+    return (ids.reduce((n, k) => n + ev.games[k].prior - ev.games[k].rank, 0) / ids.length).toFixed(1);
+  }).join(" → ") + "계단" : live.why;
+  return '<div class="weekly"><div class="edition"><a href="' + category2 + '">GenRank.com ↗</a> ' + ev.week + ' 시작 주 · 1회차</div><div class="headline">' + (changed.length ? changed.join(" / ") : "데이터를 적용해도 같은 자리표") + "</div><div>사양 기준 → 주간 자료 적용 · 현재 " + (stockOnly ? "사양 기준" : "주간 자료 적용") + "</div><div>" + summary + '</div><details id="compare"><summary>' + badge + " · 비교 열기</summary>" + history + "<ul><li><span>게임 원문</span><span>" + (ev.previous || "미확인") + "<br>→ " + ev.week + "</span><span>변화</span></li>" + rows + "</ul><b>실제 배정 기준 비교</b>" + line("사양 기준", simple) + line("자료 적용", live.tables) + "<p>전원 참여 후보 " + live.count + "개 · " + live.why + "</p><p>모델 자료는 " + ev.from + " ~ " + ev.to + ' 시작 주를 합산했습니다. 지난주 모델별 자료는 별도 보관하지 않아 주간 언급률 변화는 계산하지 않습니다. 한국 베이비 및 키즈 질문의 AI 언급이며 재미나 수요를 뜻하지 않습니다.</p><a class="apply" href="' + href + '">' + (stockOnly ? "주간 자료 적용하기" : "사양 기준으로 다시 짜기") + " →</a></details></div>";
+}
+function memory(v) {
+  return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>(' + local.toString() + ")(" + JSON.stringify(v) + ")<\/script>";
+}
+function local(values) {
+  const el = (id) => document.getElementById(id), key = "jari.conditions.3";
+  for (const apply of document.querySelectorAll(".weekly .apply,.gap .try,.try-now,.undo"))
+    apply.onclick = () => {
+      const url = new URL(apply.href), time = document.getElementById("start").value;
+      if (time) url.searchParams.set("start", time);
+      apply.href = url.href;
+    };
+  const msg = (t) => el("status").textContent = t;
+  const refresh = () => {
+    const empty = !localStorage.getItem(key);
+    el("load").hidden = el("forget").hidden = empty;
+    msg(empty ? "이 기기에만 저장 · 불참 번호와 시작 시각 제외" : "다음 주에도 저장한 조건을 불러올 수 있어요.");
+  };
+  try {
+    refresh();
+    el("memory").hidden = false;
+    el("keep").onclick = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(values));
+        refresh();
+        msg("현재 자리표 조건을 이 기기에 저장했습니다.");
+      } catch {
+        msg("저장할 수 없습니다.");
+      }
+    };
+    el("load").onclick = () => {
+      try {
+        const x = JSON.parse(localStorage.getItem(key)), q = new URLSearchParams();
+        for (const k of Object.keys(values)) {
+          const e = document.forms.settings.elements.namedItem(k);
+          if (!Number.isInteger(x[k]) || x[k] < Number(e.min || 0) || x[k] > Number(e.max || 4)) throw Error();
+          q.set(k, x[k]);
+        }
+        location.assign("/?" + q + "#result");
+      } catch {
+        msg("저장한 조건을 확인할 수 없습니다.");
+      }
+    };
+    el("forget").onclick = () => {
+      try {
+        localStorage.removeItem(key);
+        refresh();
+        msg("저장한 조건을 삭제했습니다.");
+      } catch {
+        msg("삭제할 수 없습니다.");
+      }
+    };
+  } catch {
+  }
+}
+var skin = `<style>
+.weekly{background:#fffcf4;border:1px solid #d3cbb6;border-left:4px solid #a84026;border-radius:4px;padding:14px 17px;font-size:13px;line-height:1.65}
+.edition{display:flex;justify-content:space-between;color:#765434;font-size:12px}
+.headline{font-size:20px;letter-spacing:-.7px;line-height:1.4;margin:8px 0 4px;font-weight:700}
+.weekly summary,.weekly a{color:#9a381e;text-decoration:underline;text-underline-offset:3px}
+.weekly summary{padding:10px 0;font-size:14px}
+.weekly ul{list-style:none;margin:16px 0;padding:0}
+.weekly li,.pair{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dotted #b6b7a3;padding:8px 0}
+.weekly li>*{flex:1}.weekly li>*:nth-child(2){flex:1.5;text-align:center}.weekly li>*:last-child{text-align:right}
+.pair span{flex:none;font-variant-numeric:tabular-nums}.pair b{text-align:right}
+.weekly .apply{display:block;padding:11px;background:var(--ink);color:white;text-align:center;border-radius:6px;text-decoration:none}
+#memory{margin:14px 0;font-size:12px}#memory button{padding:10px 9px;border:1px solid #98a698;margin:0 5px 5px 0;color:var(--ink);background:#fffaf0;font-size:14px}
+@media screen and (max-width:560px){
+header{gap:6px}header a:first-child{font-size:18px;gap:4px}header span{font-size:11px}main{margin:15px 0}
+.heading h1{font-size:29px;margin:2px 0}.heading button{font-size:14px}
+#result>small{font:600 11px sans-serif;letter-spacing:1.8px}
+#result>p{font-size:14px;margin:8px 0 14px}
+.weekly{padding:11px 12px 4px}.headline{font-size:18px}
+.tables{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.station{width:100%;min-width:0}
+.station strong{font-size:16px;padding:12px 3px;min-height:108px;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1.35}
+.station i{width:25px;margin:2px;font-size:13px}.station strong small,.station strong em{font-size:12px}
+#round1{padding-top:12px}#round1 h2{font-size:15px}.reason{font-size:13px}
+#host summary{padding:6px 0;margin:4px 0}#copy,.roll label{min-height:44px}
+}
+@media print{.weekly,#memory{display:none}}
+</style>`;
+
 // git:./sync.mjs
-var category = "products-baby-boardgames";
-var api = "https://www.genrank.com/api/v2/categories/" + category + "/";
+var category3 = "products-baby-boardgames";
+var api = "https://www.genrank.com/api/v2/categories/" + category3 + "/";
 var shortlist = ["splendor", "azul", "ticket-to-ride-europe", "dixit-2021-refresh", "carcassonne"];
-var names = new Map(shortlist.flatMap((k) => {
+var names2 = new Map(shortlist.flatMap((k) => {
   const g = generated_default.catalog[k];
   return [g.name, ...g.aliases].map((name) => [name.toLowerCase(), k]);
 }));
@@ -2794,10 +3333,10 @@ async function read(url, token, http) {
   return [await res.json(), res.headers];
 }
 function pick(ranking) {
-  if (!sunday(ranking.week_start) || ranking.category.key !== category) throw Error();
+  if (!sunday(ranking.week_start) || ranking.category.key !== category3) throw Error();
   const rows = /* @__PURE__ */ new Map();
   for (const row of ranking.rankings) {
-    const k = names.get(row.name.toLowerCase());
+    const k = names2.get(row.name.toLowerCase());
     if (k) rows.set(k, rows.has(k) ? null : row);
   }
   return shortlist.flatMap((k) => {
@@ -2807,7 +3346,7 @@ function pick(ranking) {
 }
 function select(r, rows, m) {
   const { from_week: from, to_week: to } = m.window;
-  if (m.category.key !== category || !sunday(from) || !sunday(to) || from > to) throw Error();
+  if (m.category.key !== category3 || !sunday(from) || !sunday(to) || from > to) throw Error();
   const previous = sunday(r.previous_week) && r.previous_week < r.week_start ? r.previous_week : null;
   const games = {};
   for (const [k, row, id] of rows) {
@@ -2865,23 +3404,41 @@ async function cached(db, now = Date.now()) {
 }
 
 // git:./worker.mjs
-var { pages, catalog, fields, defaults, choices, intro } = generated_default;
-var keys = Object.keys(catalog);
+var { pages, catalog: catalog3, fields, defaults, choices: choices2, intro } = generated_default;
+var keys = Object.keys(catalog3);
 var source = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var esc = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 var pad = (n) => String(n).padStart(2, "0");
-var link = (k) => '<a href="/game/' + k + '">' + catalog[k].name + "</a>";
+var link = (k) => '<a href="/game/' + k + '">' + catalog3[k].name + "</a>";
+var normalized = (ev) => {
+  if (!ev?.games || !/^\d{4}-\d{2}-\d{2}$/.test(ev.week) || ![ev.from, ev.to].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) return null;
+  const games = {};
+  const previous = Date.parse(ev.week) - Date.parse(ev.previous) === 6048e5 ? ev.previous : null;
+  for (const k of keys) {
+    const g = ev.games[k];
+    if (!Number.isSafeInteger(g?.rank) || g.rank < 1) continue;
+    const seen = /* @__PURE__ */ new Set(), duplicates = /* @__PURE__ */ new Set();
+    const cells = (Array.isArray(g.cells) ? g.cells : []).filter((c) => {
+      if (!Array.isArray(c) || typeof c[0] !== "string" || !c[0] || typeof c[1] !== "string" || !c[1] || !Number.isSafeInteger(c[3]) || c[3] <= 0 || !Number.isSafeInteger(c[2]) || c[2] < 0 || c[2] > c[3]) return false;
+      if (seen.has(c[0])) duplicates.add(c[0]);
+      seen.add(c[0]);
+      return true;
+    }).filter((c) => !duplicates.has(c[0]));
+    games[k] = { ...g, cells, prior: previous && Number.isSafeInteger(g.prior) && g.prior > 0 ? g.prior : null };
+  }
+  return Object.keys(games).length ? { ...ev, games, previous } : null;
+};
 var range = (n) => Array.from({ length: n }, (_, i) => i);
 function facts(ev, k) {
   const g = ev?.games[k];
   if (!g) return "선별 근거 없음 · 제품 사양만 사용";
   const cells = g.cells.map(([, name, n, t]) => esc(name) + " " + n + "/" + t + " (" + (100 * n / t).toFixed(1) + "%)").join(" · ");
-  return (g.prior ? g.prior + "위 → " : "이전 근거 없음 → ") + g.rank + "위<sub>" + (cells || "모델 근거 없음") + '</sub><sub class="provenance">' + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a>' + (g.slug ? ' · <a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">브랜드 ↗</a>' : "") + "</sub>";
+  return (g.prior ? g.prior + "위 → " : "이전 근거 없음 → ") + g.rank + "위<sub>" + (cells || "모델 근거 없음") + " · " + ev.from + " ~ " + ev.to + ' 시작 주</sub><sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a>' + (g.slug ? ' · <a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">브랜드 ↗</a>' : "") + "</sub>";
 }
 function context(ev) {
-  return '<div class="context">' + (ev ? "주 시작일 " + (ev.previous || "미확인") + " → " + ev.week + " KST · 방법론 " + esc(ev.method) + "<br>모델별 4주 자료 · " + ev.from + " ~ " + ev.to + " 시작 주" : "측정 근거 없음 · 제품 사양으로만 배치") + '<br><a href="' + source + '">출처: GenRank.com ↗</a> · <a href="https://www.genrank.com/data/api">API 문서 ↗</a><p>한국 베이비 및 키즈 하위 질문의 AI 언급입니다. 지역 수요와 실제 재미를 측정하지 않습니다.</p></div>';
+  return '<div class="context">' + (ev ? "주 시작일 " + (ev.previous || "미확인") + " → " + ev.week + " KST · 방법론 " + esc(ev.method) + "<br>모델별 합산 자료 · " + ev.from + " ~ " + ev.to + " 시작 주" : "측정 근거 없음 · 제품 사양으로만 배치") + '<br><a href="' + source + '">출처: GenRank.com ↗</a> · <a href="https://www.genrank.com/data/api">API 문서 ↗</a><p>한국 베이비 및 키즈 하위 질문의 AI 언급입니다. 지역 수요와 실제 재미를 측정하지 않습니다.</p></div>';
 }
-function choose(available, previous, ev) {
+function choose(available, previous, ev, rankKey) {
   let best = -1, pool = [];
   for (const c of available) {
     const unique = Object.keys(c[1]);
@@ -2905,9 +3462,10 @@ function choose(available, previous, ev) {
     pool = pool.filter((_, i) => Math.abs(scores[i] - high) < 1e-10);
     notes.push(label + " " + high.toFixed(1) + (label.includes("모델") ? "%" : "계단") + (pool.length === 1 ? " 우선" : " 동률"));
   }
-  if (all.every((k) => g[k]?.prior)) use("평균 순위 변화", Object.fromEntries(all.map((k) => [k, g[k].prior - g[k].rank])));
-  const common = (g[all[0]]?.cells || []).map((c) => c[0]).filter((m) => all.every((k) => g[k]?.cells.some((c) => c[0] === m)));
-  if (common.length >= 2) use("공통 모델 " + common.length + "개 평균 언급률", Object.fromEntries(all.map((k) => [
+  if (rankKey) use("순위", Object.fromEntries(all.map((k) => [k, -g[k][rankKey]])));
+  else if (all.every((k) => g[k]?.prior)) use("평균 순위 변화", Object.fromEntries(all.map((k) => [k, g[k].prior - g[k].rank])));
+  const common = rankKey || pool.length < 2 ? [] : (g[all[0]]?.cells || []).map((c) => c[0]).filter((m) => all.every((k) => g[k]?.cells.some((c) => c[0] === m)));
+  if (!rankKey && common.length >= 2) use("공통 모델 " + common.length + "개 평균 언급률", Object.fromEntries(all.map((k) => [
     k,
     common.reduce((s, m) => {
       const c = g[k].cells.find((c2) => c2[0] === m);
@@ -2916,33 +3474,34 @@ function choose(available, previous, ev) {
   ])));
   if (count === 1) notes.push("테이블 수와 새 종목 수를 우선한 유일한 조합");
   else if (pool.length > 1) notes.push("예상 시간과 목록 순 적용");
-  return [pool.reduce((a, b) => a[4] <= b[4] ? a : b), count, notes.join(" → ")];
+  return [pool.reduce((a, b) => a[4] <= b[4] ? a : b), count, notes.join(" → "), all];
 }
-function plan(v, present, ev) {
+function plan(v, present, ev, rankKey, include, onlyFirst) {
   const n = present.length, rounds = [];
-  const legal = choices.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && Object.keys(needs).every((k) => catalog[k].age <= v.age && needs[k] <= v[k]));
+  const legal = choices2.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && (!onlyFirst || lo <= n && hi >= n && (!include || needs[include])) && ks.every((k) => catalog3[k].age <= v.age && needs[k] <= v[k]));
   const feasible = legal.filter((c) => c[2] <= n && n <= c[3]);
   let previous = [], a = 0;
   while (true) {
-    const available = feasible.filter((c) => a + c[4] <= v.duration);
+    const available = feasible.filter((c) => a + c[4] <= v.duration && (!include || a > 0 || c[1][include]));
     if (!available.length) break;
-    const [choice, count, why] = choose(available, previous, ev);
-    const ks = choice[0], sizes = ks.map((k) => catalog[k].low);
+    const [choice, count, why, pool] = choose(available, previous, ev, rankKey);
+    const ks = choice[0], sizes = ks.map((k) => catalog3[k].low);
     for (let left = n - choice[2]; left > 0; left--) {
       let j = -1;
       sizes.forEach((s, i) => {
-        if (s < catalog[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
+        if (s < catalog3[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
       });
       sizes[j]++;
     }
     let pos = rounds.length;
     const tables = ks.map((k, j) => [k, range(sizes[j]).map(() => present[pos++ % n])]);
-    rounds.push({ a, b: a + choice[4], tables, count, why });
+    rounds.push({ a, b: a + choice[4], tables, count, why, pool });
+    if (rankKey || onlyFirst) break;
     previous = ks;
     a += choice[4] + 5;
   }
   const capacity = Math.max(0, ...legal.map((c) => c[3]));
-  return { rounds, error: rounds.length ? "" : "배치 불가 · " + (n < 2 ? "참여자가 2명 미만입니다." : !legal.length ? "연령·시간에 맞는 게임을 추가하세요." : capacity < n ? n - capacity + "자리 부족 · 게임 수량과 테이블을 확인하세요." : "최소 인원 조건을 확인하세요.") };
+  return { rounds, error: rounds.length ? "" : "배치 불가 · " + (include ? "고정 게임을 포함해 전원을 배정할 수 없습니다." : n < 2 ? "참여자가 2명 미만입니다." : !legal.length ? "연령·시간에 맞는 게임을 추가하세요." : capacity < n ? n - capacity + "자리 부족 · 게임 수량과 테이블을 확인하세요." : "최소 인원 조건을 확인하세요.") };
 }
 function planner(query, ev, mode) {
   const v = { ...defaults };
@@ -2954,27 +3513,32 @@ function planner(query, ev, mode) {
   const away = query.getAll("away").map(Number), start = query.get("start") ?? "14:00";
   if (away.length > 2 || new Set(away).size !== away.length || away.some((n) => !Number.isInteger(n) || n < 1 || n > v.n) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start)) throw Error();
   const participants = range(v.n).map((i) => i + 1), present = participants.filter((n) => !away.includes(n));
-  const { rounds, error } = plan(v, present, ev);
+  const stockOnly = query.get("policy") === "stock" && !!ev;
+  const include = query.get("include") || "";
+  if (include && !keys.includes(include)) throw Error();
+  const solve = (v2, p, e, r) => plan(v2, p, e, r, include, true);
+  const { rounds, error } = plan(v, present, stockOnly ? null : ev, null, include);
+  const gap = reality(v, present, ev, rounds[0], start, plan, include);
+  const report = compare(v, present, ev, rounds[0], solve, stockOnly, start, include);
   const inputs = fields.map(([k, label, lo, hi, unit]) => "<label>" + label + '<span><input type=number name="' + k + '" min=' + lo + " max=" + hi + ' value="' + v[k] + '" required>' + unit + "</span></label>").join("");
   const stock = keys.map((k) => {
-    const g = catalog[k];
+    const g = catalog3[k];
     return '<div class="line"><div>' + link(k) + "<sub>" + g.low + "–" + g.high + "명 · " + g.age + "세 이상 · 약 " + g.minutes + '분</sub></div><select aria-label="' + g.name + ' 수량" name="' + k + '">' + range(5).map((i) => "<option value=" + i + (v[k] === i ? " selected" : "") + ">" + i + "개</option>").join("") + "</select></div>";
   }).join("");
-  const form = '<div class="inputs">' + inputs + "</div><details open><summary>보유 게임 <small>수량 선택</small></summary>" + stock + "</details>";
+  const form = controls(v, keys) + (include ? '<input type="hidden" name="include" value="' + include + '">' : "") + (stockOnly ? '<input type="hidden" name="policy" value="stock">' : "") + '<div class="inputs">' + inputs + "</div><details open><summary>보유 게임 <small>수량 선택</small></summary>" + stock + "</details>";
   const roll = participants.map((i) => '<label><input type="checkbox" form="settings" name="away" value="' + i + '" ' + (away.includes(i) ? "checked" : away.length === 2 ? "disabled" : "") + "> " + pad(i) + "</label>").join("");
   const host = '<div id="host"><div class="hostbar"><label>시작 <input form="settings" type="time" name="start" id="start" required value="' + start + '"></label><button id="copy" type="button" ' + (error ? "disabled" : "") + '>공지 복사</button></div><output id="feedback" aria-live="polite"></output><textarea id="manual" readonly hidden aria-label="복사용 공지"></textarea><details ' + (away.length ? "open" : "") + "><summary>당일 불참 · " + away.length + '명 <small>최대 2명</small></summary><p>번호를 눌러 불참 또는 복귀를 반영하세요.</p><div class="roll">' + roll + '</div></details><p id="difference"></p></div>';
   const summary = error ? "남은 번호 " + (present.map(pad).join(" · ") || "없음") : present.length + "명 전원 참여 · " + rounds.length + "회 · 예상 여유 " + (v.duration - rounds.at(-1).b) + "분";
   const nav = rounds.map(({ a, b }, i) => '<a href="#round' + (i + 1) + '">' + (i + 1) + "회 <time>" + a + "–" + b + "분</time></a>").join("");
   const sheet = rounds.map(({ a, b, tables, count, why }, i) => {
     const stations = tables.map(([k, ids], j) => {
-      const chairs = ids.map((x) => "<i>" + pad(x) + "</i>"), cut = Math.ceil(ids.length / 2), letter = "ABCD"[j];
-      return '<div class="station" data-place="' + (i + 1) + "-" + letter + '" data-team="' + ids.map(pad).join(",") + '"><div>' + chairs.slice(0, cut).join("") + "</div><strong><small>TABLE " + letter + " · " + ids.length + "명</small>" + link(k) + " <em>약 " + catalog[k].minutes + "분</em></strong><div>" + chairs.slice(cut).reverse().join("") + "</div></div>";
+      return table(k, ids, i, j, link(k), catalog3[k].minutes, away.length === 2, catalog3[k], ev?.games[k]?.rank);
     }).join("");
-    return '<section id="round' + (i + 1) + '" data-offset="' + a + '"><h2><b>' + pad(i + 1) + "</b> " + a + "–" + b + '분 <button type=button data-sec="' + (b - a) * 60 + '">▷ ' + (b - a) + '분 시작</button></h2><div class="tables">' + stations + '</div><div class="reason">전원 참여 후보 ' + count + "개 중 선택 · " + why + (ev ? '<sub class="provenance">' + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a></sub>' : "") + "</div></section>";
+    return '<section id="round' + (i + 1) + '" data-offset="' + a + '"><h2><b>' + pad(i + 1) + "</b> " + a + "–" + b + '분 <button type=button data-sec="' + (b - a) * 60 + '">▷ ' + (b - a) + '분 시작</button></h2><div class="chip-guide">칩 번호는 참가자 번호입니다 · 눌러서 불참 처리</div><div class="tables">' + stations + '</div><div class="reason">전원 참여 후보 ' + count + "개 중 선택 · " + why + (ev && !stockOnly ? '<sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a></sub>' : "") + "</div></section>";
   }).join('<aside><button data-sec="300">↻ 교대 5분</button></aside>');
   return {
     FORM: form,
-    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + mode + '"><small>SEATING PLAN / ' + v.duration + ' MIN</small><div class="heading"><h1>오늘의 자리표</h1><button onclick="window.print()">인쇄 ↗</button></div>' + intro + "<p>" + summary + ' <a class="edit" href="#settings">설정 변경 ↓</a></p>' + host + "<nav>" + nav + '</nav><div role="alert">' + error + "</div>" + sheet,
+    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + (stockOnly ? "사양 기준 선택" : mode) + '">' + verdict(summary, error, present, away, v) + host + "<nav>" + nav + "</nav>" + (!rounds.length ? gap : "") + sheet + '<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>' + (rounds.length ? gap : "") + (report || '<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>') + memory(v) + intro,
     REASONS: "<ul>" + keys.filter((k) => v[k]).map((k) => "<li>" + link(k) + " · " + facts(ev, k) + "</li>").join("") + "</ul>"
   };
 }
@@ -2988,13 +3552,17 @@ var worker_default = {
     if (!["GET", "HEAD"].includes(request.method)) return send("", 405);
     if (path === "/robots.txt") return send("User-agent: *\nAllow: /\n", 200, "text/plain");
     if (!Object.hasOwn(pages, path)) return send("찾을 수 없습니다.", 404);
-    const ev = path.startsWith("/question/") ? null : await cached(env.DB);
+    const ev = path.startsWith("/question/") ? null : normalized(await cached(env.DB));
     const mode = ev ? "실측 · 선별 캐시" : "실측 불가 · 사양만 사용";
     try {
       const values = { MODE: mode, CONTEXT: context(ev), ...path === "/" ? planner(url.searchParams, ev, mode) : {} };
       let html = pages[path].replaceAll("https://origin.invalid", url.origin);
+      if (path === "/") html = html.replace("</head>", skin + paper + "</head>").replace("</body>", dock + "</body>").replace("<main><form", '<main><div class="jr-rail"><div id="jr-clock"></div><details id="jr-setup" open><summary>모임 조건</summary><form').replace("</form>", "</form></details></div>");
+      html = html.replace("</head>", ui + "</head>").replace(/<header><a href="\/"><svg.*?<\/svg>/, '<header><a href="/">' + mark);
+      if (!ev && !path.startsWith("/question/")) html = html.replace("실제 API 연동 미검증", "유효한 실측 캐시 없음");
       if (ev) html = html.replace("<p>실제 API 연동 미검증 ·", "<p>GenRank API 실측 캐시 ·");
       html = html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g, (_, name, k) => k ? facts(ev, k) : values[name]);
+      if (path === "/") html = html.replace(/<summary>모임 조건<\/summary>(<form[^>]*>.*?)<div class="jr-values">(.*?)<\/div>/, "<summary>모임 조건 $2</summary>$1");
       return send(html);
     } catch {
       return send('입력 범위를 확인하세요. <a href="/">초기화</a>', 400);
@@ -3172,4 +3740,4 @@ var adapter_default = {
 export {
   adapter_default as default
 };
-// END JARI 6d553cdf84860a3865dfcece06ade56c48f20616
+// END JARI 6e53e27d3fa694b4e19913710a9c7ea34bb5310d
