@@ -2,12 +2,12 @@
 import {build,version} from 'esbuild'
 import {execFileSync} from 'node:child_process'
 import {resolve} from 'node:path'
-import {writeFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-const pin='935ba02707d91c6571aade8a675379883a3ee56c'
-const tree='004b06af56fe94a586e6bf9eca9701b9084cb7db'
+const pin='6d553cdf84860a3865dfcece06ade56c48f20616'
+const tree='ce27e96fd4cdefc5c551578338af771993375abe'
 const cwd=resolve(process.argv[2]||'.')
 const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd})
 const read=file=>git('show',pin+':'+file)
@@ -43,6 +43,9 @@ export default {
   }
 }`
 const files=new Map(['worker.mjs','generated.mjs','sync.mjs'].map(k=>['./'+k,read(k)]))
+const worker=readFileSync(resolve(cwd,'worker.mjs'))
+assert.equal(createHash('sha256').update(worker).digest('hex'),'3607fb6643a5a5954f2290aea833bf4889fb0757a640d656bf77d773578bce74')
+files.set('./worker.mjs',worker)
 const output=await build({
   stdin:{contents:code,sourcefile:'adapter.mjs'},platform:'browser',target:'es2022',
   plugins:[{name:'pinned',setup(b){
@@ -50,7 +53,7 @@ const output=await build({
     b.onLoad({filter:/.*/,namespace:'git'},({path})=>({contents:files.get(path),loader:'js'}))
   }}],
   bundle:true,format:'esm',charset:'utf8',write:false,legalComments:'none',lineLimit:4096,
-  banner:{js:'// Jari dashboard | '+pin+' | fetch + scheduled'},
+  banner:{js:'// Jari dashboard | '+pin+' | fetch + scheduled | live footer'},
   footer:{js:'// END JARI '+pin}
 })
 const bytes=output.outputFiles[0].contents

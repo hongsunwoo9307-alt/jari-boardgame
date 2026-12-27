@@ -1,4 +1,4 @@
-// Jari dashboard | 935ba02707d91c6571aade8a675379883a3ee56c | fetch + scheduled
+// Jari dashboard | 6d553cdf84860a3865dfcece06ade56c48f20616 | fetch + scheduled | live footer
 
 // git:./generated.mjs
 var generated_default = { "pages": { "/": `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2993,6 +2993,7 @@ var worker_default = {
     try {
       const values = { MODE: mode, CONTEXT: context(ev), ...path === "/" ? planner(url.searchParams, ev, mode) : {} };
       let html = pages[path].replaceAll("https://origin.invalid", url.origin);
+      if (ev) html = html.replace("<p>실제 API 연동 미검증 ·", "<p>GenRank API 실측 캐시 ·");
       html = html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g, (_, name, k) => k ? facts(ev, k) : values[name]);
       return send(html);
     } catch {
@@ -3171,4 +3172,4 @@ var adapter_default = {
 export {
   adapter_default as default
 };
-// END JARI 935ba02707d91c6571aade8a675379883a3ee56c
+// END JARI 6d553cdf84860a3865dfcece06ade56c48f20616

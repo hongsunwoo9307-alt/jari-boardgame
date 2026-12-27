@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare'
 const cwd=process.argv[2]||'.'
-const schema=execFileSync('git',['show','935ba02707d91c6571aade8a675379883a3ee56c:schema.sql'],{cwd,encoding:'utf8'})
+const schema=execFileSync('git',['show','6d553cdf84860a3865dfcece06ade56c48f20616:schema.sql'],{cwd,encoding:'utf8'})
 const source=readFileSync('Jari-dashboard-scheduled.js','utf8')
 const app=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default
 assert.equal(typeof app.scheduled,'function')
@@ -19,6 +19,22 @@ const fixtures=(week)=>{
   return [{category,week_start:week,previous_week:minus(7),methodology_version:'mock',rankings:rows},
           {category,window:{from_week:minus(21),to_week:week},surfaces:['a','b'].map(model_id=>({model_id,name:'mock '+model_id})),rows}]
 }
+const oldSource=execFileSync('git',['show','6d553cdf84860a3865dfcece06ade56c48f20616:dashboard/Jari-dashboard-scheduled.js'],{cwd})
+const old=(await import('data:text/javascript;base64,'+oldSource.toString('base64'))).default
+const routes=['/','/category/products-baby-boardgames','/question/family','/question/quick',...['azul','splendor','dixit-2021-refresh','carcassonne','just-one-refresh','pandemic','spot-it-classic-eco-sleeve-ml','ticket-to-ride-europe'].map(x=>'/game/'+x)]
+const mock={saved:Date.now()-1000,payload:JSON.stringify({week:'2026-12-27',previous:'2026-12-20',method:'mock',games:{}})}
+for(const state of ['none','fresh','expired','error']){
+ const DB={prepare:()=>({first:async()=>{if(state==='error')throw Error();return state==='none'?null:state==='fresh'?mock:{...mock,saved:mock.saved-7*86400000}}})}
+ for(const path of routes){
+   const get=async a=>{const r=await a.fetch(new Request('https://example.invalid'+path),{DB});assert.equal(r.status,200);return r.text()}
+   const before=await get(old),after=await get(app)
+   const live=state==='fresh'&&!path.startsWith('/question/')
+   assert.equal(after.includes('GenRank API 실측 캐시'),live)
+   assert.equal(after.includes('실제 API 연동 미검증'),!live)
+   assert(after===(live?before.replace('실제 API 연동 미검증','GenRank API 실측 캐시'):before))
+ }
+}
+console.log('48 footer-only comparisons passed')
 let calls=[],status=200
 const fixed=Date.parse('2026-12-27T00:00:00+09:00')
 const kstWeek=now=>{const d=new Date(now+9*3600000);d.setUTCDate(d.getUTCDate()-d.getUTCDay());return d.toISOString().slice(0,10)}
@@ -51,6 +67,7 @@ try{
  assert.equal(calls.length,2)
  assert((await row()).payload)
  assert((await (await mf.dispatchFetch('http://localhost/')).text()).includes('실측 · 선별 캐시'))
+ assert((await (await mf.dispatchFetch('http://localhost/')).text()).includes('GenRank API 실측 캐시'))
  assert.equal(calls.length,2)
  console.log('workerd scheduled twice, mocked rank + matrix once, D1 read OK')
  calls=[]
