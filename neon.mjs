@@ -6,17 +6,17 @@ export const mark='<svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="
 export function controls(v,keys){
  return '<div class="jr-values"><span>'+v.n+'명 · '+v.t+'테이블 · '+v.duration+'분 · '+keys.filter(k=>v[k]).length+'종</span></div>'
 }
-export function verdict(summary,error,present,away,v){
+export function verdict(summary,error,present,away,v,moves){
  return '<div class="jr-verdict-card" data-status="'+(error?'partial':'full')+'" aria-live="polite"><div class="jr-stamp">'+(error?'!':'✓')+'</div><div><div class="jr-kicker">'+(error?'배치 확인':'오늘의 자리표')+' &nbsp; / &nbsp; '+v.duration+' MIN</div><h1>'+(error?'전원 배정 불가':present.length+'명 전원 참여')+'</h1>'+
  (error?'':'<div>'+summary.split(' · ').slice(1).join(' · ')+'</div>')+'</div><a class="edit" href="#settings">조건 변경</a></div>'+
- '<div role="alert">'+error+'</div>'+(error&&present.length?'<div class="jr-tray">전원 배정이 가능할 때까지 '+present.length+'명 대기<span>아직 배정된 자리가 없습니다.</span><div>'+present.map(i=>'<span>'+number(i)+'</span>').join('')+'</div></div>':'')+
+ '<div role="alert">'+(error?error.replace(' · 게임 수량과 테이블을 확인하세요.','')+' · '+present.length+'명 대기':'')+'</div>'+moves+(error&&present.length?'<div class="jr-tray">전원 배정이 가능할 때까지 '+present.length+'명 대기<span>아직 배정된 자리가 없습니다.</span><div>'+present.map(i=>'<span>'+number(i)+'</span>').join('')+'</div></div>':'')+
  (away.length?'<div class="jr-restore">결원 · '+away.map(n=>'<button type="button" aria-pressed="true" aria-label="참가자 '+number(n)+' 불참 중, 복귀" data-jr-id="'+n+'">'+number(n)+' 복귀 ↶</button>').join('')+'</div>':'')
 }
-export function table(k,ids,i,j,link,mins,disabled,g,rank){
+export function table(k,ids,i,j,link,mins,disabled,g,rank,ev){
  const letter='ABCD'[j],half=Math.ceil(ids.length/2)
  const row=arr=>'<div class="chip-row">'+arr.map(x=>'<button type="button" class="jr-seat-tile" data-jr-id="'+x+'" aria-pressed="false" aria-haspopup="dialog" aria-label="'+letter+' 테이블 참가자 '+number(x)+' 배정 중, 불참 처리" '+(disabled?'disabled':'')+'><i>'+number(x)+'</i></button>').join('')+'</div>'
  return '<div class="station lounge" data-place="'+(i+1)+'-'+letter+'" data-team="'+ids.map(number).join(',')+'">'+row(ids.slice(0,half))+
- '<div class="oval-felt"><div class="oval-rail"><small>TABLE '+letter+' <b>·</b> '+ids.length+'명 배정</small><strong><span class="jr-name">'+link+' <em>약 '+mins+'분　·　'+g.low+'–'+g.high+'인용'+(rank?'　·　AI 언급 '+rank+'위':'')+'</em></span></strong></div></div>'+row(ids.slice(half).reverse())+'</div>'
+ '<div class="oval-felt"><div class="oval-rail"><small>TABLE '+letter+' <b>·</b> '+ids.length+'명 배정</small><strong><span class="jr-name">'+link+' <em>약 '+mins+'분　·　'+g.low+'–'+g.high+'인용'+'</em>'+(rank?'<a class="edition04" href="'+(ev.games[k].slug?'https://www.genrank.com/ko-kr/e/'+encodeURIComponent(ev.games[k].slug):'https://www.genrank.com/ko-kr/c/products-baby-boardgames')+'">AI 언급 '+rank+'위 · '+ev.week+' 주 ↗'+(ev.games[k].slug?'':' 원문 확인 불가')+'</a>':'')+'</span></strong></div></div>'+row(ids.slice(half).reverse())+'</div>'
 }
 export function rangeChart(cells,from,to){
  if(cells.length<2)return ''
@@ -28,7 +28,12 @@ function wire(){
  const el=id=>document.getElementById(id)
  const setup=el('jr-setup'),wide=matchMedia('(min-width:1024px)')
  const adapt=()=>{setup.open=wide.matches||location.hash==='#settings'}
- adapt();wide.addEventListener('change',adapt)
+ adapt()
+ const result=el('result')
+ if(result.dataset.relocate==='yes'&&!location.hash){
+  result.tabIndex=-1;result.focus({preventScroll:true});result.scrollIntoView({block:'start',behavior:'instant'})
+ }
+ wide.addEventListener('change',adapt)
  for(const link of document.querySelectorAll('a[href="#settings"]'))link.onclick=()=>{setup.open=true;el('settings').querySelector('input[type=number]').focus()}
  const modal=el('ask-away')
  document.querySelectorAll('[data-jr-id]').forEach(b=>b.onclick=()=>{
@@ -307,4 +312,56 @@ body .line{border-color:var(--rule)}
 @media print{.station.lounge strong,.station.lounge:nth-child(even) strong{background:white;color:black;border:0;box-shadow:none;min-height:0}.lounge .jr-name em{display:block;font-size:12px}.lounge .jr-name{display:block}}
 @media screen{#result button[data-sec]:is(:hover,:focus,:active),#result aside button[data-sec]{background:var(--accent);color:#101416}}
 @media screen{body .weeknote{background:var(--paper);border-color:var(--rule);color:var(--ink);padding:14px}#result .station.changed strong{outline:0}}@media screen and (max-width:719px){#feedback{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+
+@media screen{
+html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+#result{scroll-margin-top:60px;overflow-wrap:anywhere}
+#result:focus{outline:none}
+.moves,.strategy,.raw,.models{font-size:14px;line-height:1.5;margin:8px 0 14px;text-align:left}
+#result .moves>strong,.strategy>b{color:var(--accent);font:700 16px/1.45 Pretendard,sans-serif;border:0;padding:0;box-shadow:none;min-height:0;background:none;display:block;letter-spacing:0}
+#result .move{min-height:48px;display:grid;align-content:center;padding:8px 4px;border-bottom:1px solid #344148;text-decoration:none;color:var(--ink);gap:2px;white-space:normal}
+#result .move b{color:var(--accent);font:700 15px/1.4 Pretendard,sans-serif;letter-spacing:0}
+#result .move span,.strategy>div{color:#C3CED2;font-size:14px}
+#result .move:hover,#result .move:focus-visible{background:var(--paper)}
+#result summary{min-height:44px;padding:10px 0;white-space:normal;line-height:1.55}
+.strategy,.raw{border-block:1px solid var(--rule);padding-block:10px}
+.strategy li{border-top:1px solid var(--rule);padding-block:8px}
+.strategy ul{list-style:none;padding:0}
+#result .jr-name a.edition04{font-size:12px;color:#fff3d1;letter-spacing:0}
+#result :is(.strategy,.reason,.raw,.weekly,.gap) a,footer a,form .line a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;white-space:normal;max-width:100%}
+#result .move{display:grid!important}
+#result .reason{padding:4px 0;margin:6px 0;font-size:14px}
+#result .oval-rail{padding:7px 3px}
+#result .station.lounge strong{max-width:100%}
+#settings input[type=number]{min-height:44px}
+#result :is(.weekly,.gap) li>*{min-width:0}
+@media(max-width:719px){
+#result .chip-guide{margin:2px 0 5px}
+#result .tables{gap:9px}
+#result .jr-verdict-card{margin:0;padding-block:5px}
+#result .jr-tray{margin:6px 0}
+#result .oval-rail small{font-size:12px}
+#result .jr-name{display:flex;flex-direction:column;align-items:center}
+#result .jr-name em{font-size:12px}
+#result .jr-name a.edition04{font-size:12px}
+#result .station.lounge{padding:0;margin:0}
+#result .moves{margin:6px 0 12px}
+#result .jr-verdict-card[data-status=partial]{margin:0}
+#result [role=alert]:not(:empty){margin:0 0 8px;padding:0 0 6px;line-height:1.4;border-bottom:1px solid var(--rule)}
+#result .oval-rail{padding:6px 1px}
+#result .jr-name a.edition04{font-size:12px;letter-spacing:-.02em}
+#result .jr-name em{line-height:1.2}
+#result .jr-name a{min-width:44px}
+#result .jr-ticket .eyebrow{display:flex;flex-wrap:wrap;align-items:center}
+#result .moves .move{border-left:2px solid var(--rim,#C8A96A);padding-left:12px;margin:8px 0;background:#12181D}
+#result .moves .move[data-box]{border-left-color:var(--felt)}
+#result .moves .move[data-box] b{color:var(--felt)}
+#result .jr-name{min-width:0}
+#result .moves .move:focus-visible{outline-color:#fff6cd}
+#result .models li b{font:700 14px/1.45 Pretendard,sans-serif;letter-spacing:0}
+#result .moves .move{padding:6px 4px 6px 12px}
+#quick{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+#result .jr-ticket{padding-block:5px}
+}}
+@media print{.moves,.strategy,.raw,.edition04{display:none!important}}
 </style>`

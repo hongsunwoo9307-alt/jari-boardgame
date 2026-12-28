@@ -6,11 +6,11 @@ const names=t=>t.map(([k])=>catalog[k].name).join(' · ')
 const delta=(a,b)=>b.flatMap(([k,ids],i)=>JSON.stringify(a[i])===JSON.stringify([k,ids])?[]:
   [String.fromCharCode(65+i)+' 테이블 · '+catalog[a[i][0]].name+' → '+catalog[k].name])
 const line=(l,t)=>'<div class="pair"><span>'+l+'</span><b>'+names(t)+'</b></div>'
-export function compare(v,people,ev,first,plan,stockOnly,start,include){
+export function compare(v,people,ev,first,plan,stockOnly,start,include,policy){
  if(!first)return ''
  const simple=plan(v,people,null).rounds[0].tables
  if(!ev)return '<div id="compare" class="weekly">주간 자료 없음 · 인원과 게임 사양으로만 배정했습니다.</div>'
- const live=stockOnly?plan(v,people,ev).rounds[0]:first
+ const live=policy==='rank'||stockOnly?plan(v,people,ev).rounds[0]:first
  const changed=delta(simple,live.tables)
  const pool=live.pool
  const adjacent=Date.parse(ev.week)-Date.parse(ev.previous)===604800000
@@ -26,7 +26,7 @@ export function compare(v,people,ev,first,plan,stockOnly,start,include){
   const g=ev.games[k]
   if(!g)return '<li>'+catalog[k].name+' · 자료 없음</li>'
   const change=g.prior?g.prior-g.rank:null
-  return '<li><a href="'+brand(g)+'">'+catalog[k].name+' ↗</a><span>'+(g.prior||'—')+' → '+g.rank+'위</span><b>'+(change===null?'이전 없음':change===0?'유지':Math.abs(change)+(change>0?' 상승':' 하락'))+'</b></li>'
+  return '<li><a href="'+brand(g)+'">'+catalog[k].name+(g.slug?' ↗':' 원문 확인 불가')+'</a><span>'+(g.prior||'—')+' → '+g.rank+'위</span><b>'+(change===null?'이전 없음':change===0?'유지':Math.abs(change)+(change>0?' 상승':' 하락'))+'</b></li>'
  }).join('')
  const params=new URLSearchParams({...v,start})
  for(let i=1;i<=v.n;i++)if(!people.includes(i))params.append('away',i)
@@ -34,25 +34,27 @@ export function compare(v,people,ev,first,plan,stockOnly,start,include){
  if(!stockOnly)params.set('policy','stock')
  const href='/?'+params+'#result'
  const badge=valid?(!weekChanged?'주별 순위만 적용하면 동일':'주별 순위만 적용하면 변경'):'주간 비교 제한'
+ const trendUsed=live.count>1&&(valid||live.why.includes('공통 모델'))
+ const current=stockOnly?'사양 기준':live.count===1?'유일한 조합 · 데이터 미사용':policy==='rank'?(pool.every(k=>ev.games[k]?.rank)?'이번 주 순위':'순위 미확인 · 사양만 적용'):valid?'주간 자료 적용':trendUsed?'주간 변화 미확인 · 모델만 비교':'판단 보류 · 사양만 적용'
  const summary=live.why.includes('평균 순위 변화')&&changed.length&&live.why.endsWith('우선')&&!live.why.includes('모델')?
    '평균 순위 변화 '+[simple,live.tables].map(t=>{const ids=[...new Set(t.map(([k])=>k))];return (ids.reduce((n,k)=>n+ev.games[k].prior-ev.games[k].rank,0)/ids.length).toFixed(1)}).join(' → ')+'계단':live.why
  return '<div class="weekly"><div class="edition"><a href="'+category+'">GenRank.com ↗</a> '+ev.week+' 시작 주 · 1회차</div>'+
- '<div class="headline">'+(changed.length?changed.join(' / '):'데이터를 적용해도 같은 자리표')+'</div>'+
- '<div>사양 기준 → 주간 자료 적용 · 현재 '+(stockOnly?'사양 기준':'주간 자료 적용')+'</div>'+
+ '<div class="headline">'+(!trendUsed?(live.count===1?'유일한 조합 · 데이터를 적용해도 같은 자리표':'판단 보류 · 사양만 적용'):changed.length?changed.join(' / '):'데이터를 적용해도 같은 자리표')+'</div>'+
+ '<div>'+(trendUsed?(valid?'사양 기준 → 주간 자료 적용 · ':'사양 기준 → 모델 비교 · '):'')+'현재 '+current+'</div>'+
  '<div>'+summary+'</div><details id="compare"><summary>'+badge+' · 비교 열기</summary>'+
  history+'<ul><li><span>게임 원문</span><span>'+(ev.previous||'미확인')+'<br>→ '+ev.week+'</span><span>변화</span></li>'+rows+'</ul>'+
- '<b>실제 배정 기준 비교</b>'+line('사양 기준',simple)+line('자료 적용',live.tables)+
+ '<b>실제 배정 기준 비교</b>'+line('사양 기준',simple)+line(trendUsed?'자료 적용':'사양 유지',live.tables)+
  '<p>전원 참여 후보 '+live.count+'개 · '+live.why+'</p>'+
  '<p>모델 자료는 '+ev.from+' ~ '+ev.to+' 시작 주를 합산했습니다. 지난주 모델별 자료는 별도 보관하지 않아 주간 언급률 변화는 계산하지 않습니다. 한국 베이비 및 키즈 질문의 AI 언급이며 재미나 수요를 뜻하지 않습니다.</p>'+
- '<a class="apply" href="'+href+'">'+(stockOnly?'주간 자료 적용하기':'사양 기준으로 다시 짜기')+' →</a></details></div>'
+ (trendUsed?'<a class="apply" href="'+href+'">'+(stockOnly?(valid?'주간 자료 적용하기':'모델 비교 적용하기'):'사양 기준으로 다시 짜기')+' →</a>':'')+'</details></div>'
 }
 export function memory(v){
  return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>('+local.toString()+')('+JSON.stringify(v)+')</script>'
 }
 function local(values){
  const el=id=>document.getElementById(id),key='jari.conditions.3'
- for(const apply of document.querySelectorAll('.weekly .apply,.gap .try,.try-now,.undo'))
- apply.onclick=()=>{const url=new URL(apply.href),time=document.getElementById('start').value;if(time)url.searchParams.set('start',time);apply.href=url.href}
+ for(const apply of document.querySelectorAll('.weekly .apply,.gap .try,.try-now,.undo,.move'))
+ apply.onclick=e=>{const qty=apply.dataset.box||Object.keys(values).find(k=>!['age','n','duration','t'].includes(k)&&Number(new URL(apply.href).searchParams.get(k))>values[k]);if(qty&&!confirm((apply.dataset.box||'추가 게임')+' 1상자를 더 확보하셨나요? 확인하면 배치 조건에 반영합니다.')){e.preventDefault();return}const url=new URL(apply.href),time=document.getElementById('start').value;if(time)url.searchParams.set('start',time);apply.href=url.href}
  const msg=t=>el('status').textContent=t
  const refresh=()=>{
   const empty=!localStorage.getItem(key)

@@ -1,3 +1,4 @@
+import {options,strategies,sharedModels} from './decisions.mjs'
 import {ui,mark,controls,verdict,table,dock} from './neon.mjs'
 import {reality,paper} from './reality.mjs'
 import {compare,memory,skin} from './compare-week.mjs'
@@ -34,7 +35,7 @@ function facts(ev,k){
   const cells=g.cells.map(([,name,n,t])=>esc(name)+' '+n+'/'+t+' ('+(100*n/t).toFixed(1)+'%)').join(' · ')
   return (g.prior?g.prior+'위 → ':'이전 근거 없음 → ')+g.rank+'위<sub>'+ (cells||'모델 근거 없음')+
     ' · '+ev.from+' ~ '+ev.to+' 시작 주</sub><sub class="provenance">'+(ev.previous||'이전 미확인')+' → '+ev.week+' 시작 주 · <a href="'+source+'">GenRank.com ↗</a>'+
-    (g.slug?' · <a href="https://www.genrank.com/ko-kr/e/'+encodeURIComponent(g.slug)+'">브랜드 ↗</a>':'')+'</sub>'
+    (g.slug?' · <a href="https://www.genrank.com/ko-kr/e/'+encodeURIComponent(g.slug)+'">브랜드 ↗</a>':' · 원문 확인 불가')+'</sub>'
 }
 function context(ev){
   return '<div class="context">'+(ev?'주 시작일 '+(ev.previous||'미확인')+' → '+ev.week+' KST · 방법론 '+esc(ev.method)+
@@ -50,7 +51,7 @@ function choose(available,previous,ev,rankKey){
     if(priority>best){best=priority;pool=[]}
     if(priority===best)pool.push(c)
   }
-  const count=pool.length,notes=[]
+  const alternatives=pool,count=pool.length,notes=[]
   const all=[...new Set(pool.flatMap(c=>c[0]))]
   const g=ev?.games||{}
   function use(label,values){
@@ -58,16 +59,20 @@ function choose(available,previous,ev,rankKey){
     const scores=pool.map(c=>{const ks=Object.keys(c[1]);return ks.reduce((sum,k)=>sum+values[k],0)/ks.length})
     const high=Math.max(...scores)
     pool=pool.filter((_,i)=>Math.abs(scores[i]-high)<1e-10)
-    notes.push(label+' '+high.toFixed(1)+(label.includes('모델')?'%':'계단')+(pool.length===1?' 우선':' 동률'))
+    notes.push((rankKey?'평균 순위 '+(-high).toFixed(1)+'위':label+' '+high.toFixed(1)+(label.includes('모델')?'%':'계단'))+(pool.length===1?' 우선':' 동률'))
   }
-  if(rankKey)use("순위",Object.fromEntries(all.map(k=>[k,-g[k][rankKey]])))
-  else if(all.every(k=>g[k]?.prior))use('평균 순위 변화',Object.fromEntries(all.map(k=>[k,g[k].prior-g[k].rank])))
-  const common=rankKey||pool.length<2?[]:(g[all[0]]?.cells||[]).map(c=>c[0]).filter(m=>all.every(k=>g[k]?.cells.some(c=>c[0]===m)))
+  if(rankKey&&all.every(k=>g[k]?.[rankKey]))use("순위",Object.fromEntries(all.map(k=>[k,-g[k][rankKey]])))
+  else if(!rankKey&&all.every(k=>g[k]?.prior))use('평균 순위 변화',Object.fromEntries(all.map(k=>[k,g[k].prior-g[k].rank])))
+  const common=rankKey||pool.length<2?[]:sharedModels(ev,all)
   if(!rankKey&&common.length>=2)use('공통 모델 '+common.length+'개 평균 언급률',Object.fromEntries(all.map(k=>[k,
     common.reduce((s,m)=>{const c=g[k].cells.find(c=>c[0]===m);return s+100*c[2]/c[3]},0)/common.length])))
+  if(rankKey&&all.some(k=>!g[k]?.[rankKey]))notes.push('순위 부족 · 사양 적용')
+
+  if(ev&&!rankKey&&count>1&&!all.every(k=>g[k]?.prior))
+    notes.unshift(common.length>=2?'주간 변화 미확인 · 모델만 비교':'주간 변화·모델 근거 부족 · 사양만 적용')
   if(count===1)notes.push('테이블 수와 새 종목 수를 우선한 유일한 조합')
   else if(pool.length>1)notes.push('예상 시간과 목록 순 적용')
-  return [pool.reduce((a,b)=>a[4]<=b[4]?a:b),count,notes.join(' → '),all]
+  return [pool.reduce((a,b)=>a[4]<=b[4]?a:b),count,notes.join(' → '),all,alternatives]
 }
 export function plan(v,present,ev,rankKey,include,onlyFirst){
   const n=present.length,rounds=[]
@@ -78,7 +83,7 @@ export function plan(v,present,ev,rankKey,include,onlyFirst){
   while(true){
     const available=feasible.filter(c=>a+c[4]<=v.duration&&(!include||a>0||c[1][include]))
     if(!available.length)break
-    const [choice,count,why,pool]=choose(available,previous,ev,rankKey)
+    const [choice,count,why,pool,alternatives]=choose(available,previous,ev,rankKey)
     const ks=choice[0],sizes=ks.map(k=>catalog[k].low)
     for(let left=n-choice[2];left>0;left--){
       let j=-1
@@ -87,8 +92,8 @@ export function plan(v,present,ev,rankKey,include,onlyFirst){
     }
     let pos=rounds.length
     const tables=ks.map((k,j)=>[k,range(sizes[j]).map(()=>present[pos++%n])])
-    rounds.push({a,b:a+choice[4],tables,count,why,pool})
-    if(rankKey||onlyFirst)break
+    rounds.push({a,b:a+choice[4],tables,count,why,pool,alternatives})
+    if(onlyFirst)break
     previous=ks
     a+=choice[4]+5
   }
@@ -109,27 +114,38 @@ function planner(query,ev,mode){
   const include=query.get('include')||''
   if(include&&!keys.includes(include))throw Error()
   const solve=(v,p,e,r)=>plan(v,p,e,r,include,true)
-  const {rounds,error}=plan(v,present,stockOnly?null:ev,null,include)
+  const policy=stockOnly?'stock':ev&&query.get('policy')==='rank'?'rank':'trend'
+  const calculate=(next,firstOnly)=>plan(next,present,stockOnly?null:ev,policy==='rank'?'rank':null,include,firstOnly)
+  const {rounds,error}=calculate(v,false)
+  const route=(next,id=policy)=>{
+    const q=new URLSearchParams({...next,start,policy:id})
+    if(include)q.set('include',include)
+    for(const a of away)q.append('away',a)
+    return '/?'+q+'#result'
+  }
+  const moves=error?options(v,present,n=>calculate(n,true).rounds[0],route):''
+  const strategy=strategies(v,present,ev,rounds[0],solve,route,policy)
+
   const gap=reality(v,present,ev,rounds[0],start,plan,include)
-  const report=compare(v,present,ev,rounds[0],solve,stockOnly,start,include)
+  const report=compare(v,present,ev,rounds[0],solve,stockOnly,start,include,policy)
   const inputs=fields.map(([k,label,lo,hi,unit])=>'<label>'+label+'<span><input type=number name="'+k+'" min='+lo+' max='+hi+' value="'+v[k]+'" required>'+unit+'</span></label>').join('')
   const stock=keys.map(k=>{
     const g=catalog[k]
     return '<div class="line"><div>'+link(k)+'<sub>'+g.low+'–'+g.high+'명 · '+g.age+'세 이상 · 약 '+g.minutes+'분</sub></div><select aria-label="'+g.name+' 수량" name="'+k+'">'+
     range(5).map(i=>'<option value='+i+(v[k]===i?' selected':'')+'>'+i+'개</option>').join('')+'</select></div>'
   }).join('')
-  const form=controls(v,keys)+(include?'<input type="hidden" name="include" value="'+include+'">':'')+(stockOnly?'<input type="hidden" name="policy" value="stock">':'')+'<div class="inputs">'+inputs+'</div><details open><summary>보유 게임 <small>수량 선택</small></summary>'+stock+'</details>'
+  const form=controls(v,keys)+(policy==='rank'?'<input type="hidden" name="policy" value="rank">':'')+(include?'<input type="hidden" name="include" value="'+include+'">':'')+(stockOnly?'<input type="hidden" name="policy" value="stock">':'')+'<div class="inputs">'+inputs+'</div><details open><summary>보유 게임 <small>수량 선택</small></summary>'+stock+'</details>'
   const roll=participants.map(i=>'<label><input type="checkbox" form="settings" name="away" value="'+i+'" '+(away.includes(i)?'checked':away.length===2?'disabled':'')+'> '+pad(i)+'</label>').join('')
   const host='<div id="host"><div class="hostbar"><label>시작 <input form="settings" type="time" name="start" id="start" required value="'+start+'"></label><button id="copy" type="button" '+(error?'disabled':'')+'>공지 복사</button></div><output id="feedback" aria-live="polite"></output><textarea id="manual" readonly hidden aria-label="복사용 공지"></textarea><details '+(away.length?'open':'')+'><summary>당일 불참 · '+away.length+'명 <small>최대 2명</small></summary><p>번호를 눌러 불참 또는 복귀를 반영하세요.</p><div class="roll">'+roll+'</div></details><p id="difference"></p></div>'
   const summary=error?'남은 번호 '+(present.map(pad).join(' · ')||'없음'):present.length+'명 전원 참여 · '+rounds.length+'회 · 예상 여유 '+(v.duration-rounds.at(-1).b)+'분'
   const nav=rounds.map(({a,b},i)=>'<a href="#round'+(i+1)+'">'+(i+1)+'회 <time>'+a+'–'+b+'분</time></a>').join('')
   const sheet=rounds.map(({a,b,tables,count,why},i)=>{
     const stations=tables.map(([k,ids],j)=>{
-      return table(k,ids,i,j,link(k),catalog[k].minutes,away.length===2,catalog[k],ev?.games[k]?.rank)
+      return table(k,ids,i,j,link(k),catalog[k].minutes,away.length===2,catalog[k],ev?.games[k]?.rank,ev)
     }).join('')
     return '<section id="round'+(i+1)+'" data-offset="'+a+'"><h2><b>'+pad(i+1)+'</b> '+a+'–'+b+'분 <button type=button data-sec="'+(b-a)*60+'">▷ '+(b-a)+'분 시작</button></h2><div class="chip-guide">칩 번호는 참가자 번호입니다 · 눌러서 불참 처리</div><div class="tables">'+stations+'</div><div class="reason">전원 참여 후보 '+count+'개 중 선택 · '+why+(ev&&!stockOnly?'<sub class="provenance">'+(ev.previous||'이전 미확인')+' → '+ev.week+' 시작 주 · <a href="'+source+'">GenRank.com ↗</a></sub>':'')+'</div></section>'
   }).join('<aside><button data-sec="300">↻ 교대 5분</button></aside>')
-  return {FORM:form,RESULT:'<div id="result" data-week="'+(ev?.week||'')+'" data-mode="'+(stockOnly?'사양 기준 선택':mode)+'">'+verdict(summary,error,present,away,v)+host+'<nav>'+nav+'</nav>'+(!rounds.length?gap:'')+sheet+'<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>'+(rounds.length?gap:'')+(report||'<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>')+memory(v)+intro,
+  return {FORM:form,RESULT:'<div id="result" data-week="'+(ev?.week||'')+'" data-mode="'+(stockOnly?'사양 기준 선택':mode)+'">'+verdict(summary,error,present,away,v,moves)+host+'<nav>'+nav+'</nav>'+(!rounds.length?gap:'')+sheet+strategy+'<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>'+(rounds.length?gap:'')+(report||'<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>')+memory(v)+'<details class="raw"><summary>사용법과 원자료 · '+Object.keys(ev?.games||{}).length+'/'+keys.length+'종 순위 확인</summary>'+intro,
     REASONS:'<ul>'+keys.filter(k=>v[k]).map(k=>'<li>'+link(k)+' · '+facts(ev,k)+'</li>').join('')+'</ul>'}
 }
 export default {
@@ -145,7 +161,7 @@ export default {
     try{
       const values={MODE:mode,CONTEXT:context(ev),...(path==='/'?planner(url.searchParams,ev,mode):{})}
       let html=pages[path].replaceAll('https://origin.invalid',url.origin)
-      if(path==='/')html=html.replace('</head>',skin+paper+'</head>').replace('</body>',dock+'</body>')
+      if(path==='/')html=html.replace('if(old?.tables) result.scrollIntoView()', 'if(old?.tables||location.search) result.dataset.relocate="yes"').replace('</article></div></main>','</article></details></div></main>').replace('</head>',skin+paper+'</head>').replace('</body>',dock+'</body>')
         .replace('<main><form','<main><div class="jr-rail"><div id="jr-clock"></div><details id="jr-setup" open><summary>모임 조건</summary><form')
         .replace('</form>','</form></details></div>')
       html=html.replace('</head>',ui+'</head>').replace(/<header><a href="\/"><svg.*?<\/svg>/,'<header><a href="/">'+mark)

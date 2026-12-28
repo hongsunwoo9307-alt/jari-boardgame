@@ -5,12 +5,13 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-const pin='6e53e27d3fa694b4e19913710a9c7ea34bb5310d'
+const pin='b7125934fd62215496c72e2c1497e6775e6af10f'
 const cwd=resolve(process.argv[2]||'..')
 const hashes={
-  "worker.mjs": "bdf6bd248fdfc63e3723fa04b94a398bdeb444350d745d37954d1107aa45d5cd",
-  "compare-week.mjs": "110522d6e93a6d3f68fcd4899f729584a042f4b0ad37d2b180b977dea5750f5f",
-  "reality.mjs": "570b3dcada61338602fba14580efa723a3b50bbf4a2e6225371c1e2115c741d5",
+  "decisions.mjs": "47b3da28d0897cbeaa676092af23bd1b3163cec2ab3ec890c19d645cda379c67",
+  "worker.mjs": "b6780f7a412f8eee12e940e46d42920cbbb66f61f0ca367790fe63ea1ccb01ca",
+  "compare-week.mjs": "de3aed690fb63a039e0d8604019a10319143d5c33ffeca41d828787ab8905f85",
+  "reality.mjs": "4a6198f8637f2c2d13a20b70d1fc64cb86b26ee4670b6b4e01cda6664fe1b2bb",
   "generated.mjs": "f3d643891ddcaa9c040e2da837b6741eb17594fd8ce763ac6abae1d3e4a6a586",
   "sync.mjs": "45bb69b57bb6c2ea7d023fceb4027496d1583eb12944a6076a7b19dd52e7eac8",
   "public/share/azul.png": "002b25a2006f7383f36f496b380c52395b6b4e8568d600c10e6a7acf9c50bd07",
@@ -26,7 +27,7 @@ const hashes={
   "public/share/splendor.png": "f407a8580510c8ec85fac684c9bb36a33568b155c6b1bc9e66d324dca0cff7f4",
   "public/share/spot-it-classic-eco-sleeve-ml.png": "c877bce873f696a55fc2ad48df5ff36e310ab36c67345337bbd7eea710da4695",
   "public/share/ticket-to-ride-europe.png": "451684224648b60287e7284e31489801dd87f6980bec43c63e7917fd814ad85c",
-  "neon.mjs": "a8b1e419b0d61b9078bf66367f4516bb76612a9d300d2c6916c05458796e96f8"
+  "neon.mjs": "f1930af39cd9efa681619c8792420c14565e7949ba0de9b97d4760a2d5accb9f"
 }
 function read(file){
  const raw=readFileSync(resolve(cwd,file))
@@ -71,7 +72,7 @@ const output=await build({
     b.onLoad({filter:/.*/,namespace:'git'},({path})=>({contents:files.get(path),loader:'js'}))
   }}],
   bundle:true,format:'esm',charset:'utf8',write:false,legalComments:'none',lineLimit:4096,
-  banner:{js:'// Jari v0.3 | base '+pin+' | fetch + scheduled | weekly comparison'},
+  banner:{js:'// Jari v0.4 | base '+pin+' | fetch + scheduled | weekly comparison'},
   footer:{js:'// END JARI '+pin}
 })
 const bytes=output.outputFiles[0].contents
