@@ -48,10 +48,10 @@ export function compare(v,people,ev,first,plan,stockOnly,start,include,policy){
  '<p>모델 자료는 '+ev.from+' ~ '+ev.to+' 시작 주를 합산했습니다. 지난주 모델별 자료는 별도 보관하지 않아 주간 언급률 변화는 계산하지 않습니다. 한국 베이비 및 키즈 질문의 AI 언급이며 재미나 수요를 뜻하지 않습니다.</p>'+
  (trendUsed?'<a class="apply" href="'+href+'">'+(stockOnly?(valid?'주간 자료 적용하기':'모델 비교 적용하기'):'사양 기준으로 다시 짜기')+' →</a>':'')+'</details></div>'
 }
-export function memory(v){
- return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>('+local.toString()+')('+JSON.stringify(v)+')</script>'
+export function memory(v,snapshot){
+ return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>('+local.toString()+')('+JSON.stringify([v,snapshot]).replaceAll('<','\\u003c')+')</script>'
 }
-function local(values){
+function local([values,snapshot]){
  const el=id=>document.getElementById(id),key='jari.conditions.3'
  for(const apply of document.querySelectorAll('.weekly .apply,.gap .try,.try-now,.undo,.move'))
  apply.onclick=e=>{const qty=apply.dataset.box||Object.keys(values).find(k=>!['age','n','duration','t'].includes(k)&&Number(new URL(apply.href).searchParams.get(k))>values[k]);if(qty&&!confirm((apply.dataset.box||'추가 게임')+' 1상자를 더 확보하셨나요? 확인하면 배치 조건에 반영합니다.')){e.preventDefault();return}const url=new URL(apply.href),time=document.getElementById('start').value;if(time)url.searchParams.set('start',time);apply.href=url.href}
@@ -59,11 +59,11 @@ function local(values){
  const refresh=()=>{
   const empty=!localStorage.getItem(key)
   el('load').hidden=el('forget').hidden=empty
-  msg(empty?'이 기기에만 저장 · 불참 번호와 시작 시각 제외':'다음 주에도 저장한 조건을 불러올 수 있어요.')
+  msg(empty?'이 기기에 조건·첫 배정 인원수·측정값 1건 저장 · 참가자 번호 제외':'다음 주에도 저장한 조건을 불러올 수 있어요.')
  }
  try{
   refresh();el('memory').hidden=false
-  el('keep').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(values));refresh();msg('현재 자리표 조건을 이 기기에 저장했습니다.')}catch{msg('저장할 수 없습니다.')}}
+  el('keep').onclick=()=>{try{localStorage.setItem(key,JSON.stringify(snapshot));refresh();msg('현재 자리표 조건을 이 기기에 저장했습니다.')}catch{msg('저장할 수 없습니다.')}}
   el('load').onclick=()=>{try{
    const x=JSON.parse(localStorage.getItem(key)),q=new URLSearchParams()
    for(const k of Object.keys(values)){
@@ -71,6 +71,8 @@ function local(values){
     if(!Number.isInteger(x[k])||x[k]<Number(e.min||0)||x[k]>Number(e.max||4))throw Error()
     q.set(k,x[k])
    }
+   if(['stock','rank','trend'].includes(x.policy))q.set('policy',x.policy)
+   if(x.include&&Object.hasOwn(values,x.include))q.set('include',x.include)
    location.assign('/?'+q+'#result')
   }catch{msg('저장한 조건을 확인할 수 없습니다.')}}
   el('forget').onclick=()=>{try{localStorage.removeItem(key);refresh();msg('저장한 조건을 삭제했습니다.')}catch{msg('삭제할 수 없습니다.')}}

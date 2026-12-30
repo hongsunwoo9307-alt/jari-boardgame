@@ -1,4 +1,4 @@
-// Jari v0.4 | base b7125934fd62215496c72e2c1497e6775e6af10f | fetch + scheduled | weekly comparison
+// Jari v0.5 | base 29f6177bd938b28e6f4f5a74a7f10cec8fc02384 | fetch + scheduled | weekly comparison
 
 // git:./generated.mjs
 var generated_default = { "pages": { "/": `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2849,6 +2849,175 @@ function strategies(v, p, ev, active, solve, url, policy) {
   }).join("") + "</details>" + modelReport(ev, live) + "</div>";
 }
 
+// git:./reunion.mjs
+var { catalog: catalog2 } = generated_default;
+var cat = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
+var esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var names = (r) => r.tables.map(([k]) => catalog2[k].name).join(" + ");
+var cap = (r) => r.tables.reduce((a, [k]) => a + catalog2[k].high, 0);
+var tableData = (r) => r?.tables.map(([k, ids]) => [k, ids.length]) || [];
+var chip = (k, g) => g?.slug ? '<a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">' + catalog2[k].name + " ↗</a>" : catalog2[k].name + " · 원문 미확인";
+function reunion(v, p, ev, r, solve, url, policy, include) {
+  const snapshot = { ...v, n: p.length, policy, include, first: tableData(r), week: ev?.week || "", method: ev?.method || "", measured: {}, from: ev?.from, to: ev?.to };
+  const labels = Object.fromEntries(Object.entries(catalog2).map(([k, g]) => [k, g.name]));
+  const store = '<details id="meet"><summary id="meetTitle">모임 저장</summary><div id="last"></div>';
+  const end = () => "<script>(" + remember.toString() + ")(" + JSON.stringify([snapshot, labels]).replaceAll("<", "\\u003c") + ")<\/script>";
+  const mount = '<div id="keepHere"></div></details>';
+  let insight = "", tease = "";
+  if (r) {
+    const simple = solve(v, p, null).rounds[0], trend = solve(v, p, ev).rounds[0];
+    const ranked = ev && trend.pool.every((k) => ev.games[k]?.rank);
+    const weekly = ranked && trend.pool.every((k) => ev.games[k]?.prior);
+    const common = sharedModels(ev, trend.pool);
+    const possible = trend.count > 1 && (weekly || common.length >= 2);
+    const list = [["stock", "사양만", simple]];
+    if (ranked && trend.count > 1) list.push(["rank", "이번 주 순위", solve(v, p, ev, "rank").rounds[0]]);
+    if (possible) list.push(["trend", weekly ? "주간 변화" : "공통 모델", trend]);
+    const rows = list.map(([id, label, x]) => '<a class="pick" ' + (id === policy || id === "stock" && !list.some((a) => a[0] === policy) ? 'aria-current="true" ' : "") + 'href="' + url(v, id) + '"><span>' + label + "</span><b>" + names(x) + "</b><em>" + cap(x) + "명</em></a>").join("");
+    const next = { ...v, n: v.n + 1 }, more = v.n < 24 ? solve(next, [...p, next.n], policy === "stock" ? null : ev, policy === "rank" ? "rank" : null).rounds[0] : null;
+    const stays = more && cap(r) > p.length;
+    const plus = p.length + 1;
+    const heading = v.n === 24 ? "입력 한도 24명" : stays ? "한 명 더 와도 게임은 그대로" : more ? "한 명 더 오면 게임을 바꿔요" : "한 명 더 앉을 조합이 없어요";
+    const tips = more ? (stays ? "현재 조합 정원 " + cap(r) + "명" : "지금은 " + cap(r) + "명까지") + " · " + plus + "명 추천 배치<br>" + more.tables.map(([k, a]) => labels[k] + " " + a.length + "명").join(" + ") : v.n === 24 ? "인원 추가는 24명까지 지원합니다." : "같은 나이 조건으로는 시간·상자·테이블을 다시 확인하세요.";
+    const evidence = trend.pool.map((k) => {
+      const g = ev?.games[k];
+      if (!g) return "<li>" + labels[k] + " · 순위 없음</li>";
+      snapshot.measured[k] = [g.rank, g.cells.filter((c) => common.includes(c[0]))];
+      return "<li>" + chip(k, g) + " <b>" + (g.prior ? g.prior + " → " : "") + g.rank + "위</b> " + (g.prior ? g.prior === g.rank ? "유지" : Math.abs(g.prior - g.rank) + (g.rank < g.prior ? "↑" : "↓") : "이전 없음") + "</li>";
+    }).join("");
+    const change = possible && names(simple) !== names(trend);
+    const verdict2 = !possible ? "주간 선택 비교 보류" : change ? cap(simple) === cap(trend) ? "정원은 같고 게임이 바뀌어요" : "정원 · 사양만 " + cap(simple) + "명 → " + list.at(-1)[1] + " " + cap(trend) + "명" : "사양과 같은 게임 조합";
+    const avg = (x) => x.tables.map(([k]) => k).filter((k, i, a) => a.indexOf(k) === i).map((k) => ev.games[k].prior - ev.games[k].rank);
+    const mean = (x) => {
+      const a = avg(x);
+      return (a.reduce((s, n) => s + n, 0) / a.length).toFixed(1);
+    };
+    const trace = weekly && possible ? "<p>평균 순위 변화 · 상승은 +, 하락은 −<br>사양 조합 " + mean(simple) + "계단 → 주간 조합 " + mean(trend) + "계단</p>" : "";
+    tease = '<a id="guest" href="#guestPlan">' + (v.n === 24 ? "정원 확인" : more ? plus + (stays ? "명도 같은 게임으로" : "명은 게임 교체") : "추가 자리 없음") + " ↘</a>";
+    const intro2 = "<b>" + heading + "</b><div>" + tips + "</div>";
+    insight = '<div class="extra" id="guestPlan">' + intro2 + (more ? '<a class="addOne" href="' + url(next) + '">' + plus + "명 자리표 보기 →</a>" : "") + '</div><details class="receipt"><summary>' + verdict2 + "</summary><p>1회차 · 같은 조건에서 전원이 앉는 " + trend.count + "개 후보를 비교합니다. 오른쪽은 선택한 게임의 합산 정원입니다. 눌러서 배정을 바꾸세요.</p>" + rows + (ev ? '<p><a href="' + cat + '">GenRank.com ↗</a> · ' + (ev.previous ? ev.previous + " → " : "") + ev.week + " 시작 주 (KST)</p><ul>" + evidence + "</ul>" + trace + "<p>" + esc(trend.why) + " · 종목별 변화의 산술평균을 먼저 비교하고 동률이거나 변화 자료가 부족하면 비교 가능한 모델의 언급률을 씁니다. 언급은 재미나 수요를 뜻하지 않습니다.</p>" : "<p>실측 캐시 없음 · 사양만 사용합니다.</p>") + "<p>최연소·시간·상자·테이블 조건이 같을 때만 가능한 1회차입니다. 다음 회차는 다시 계산합니다.</p></details>";
+  }
+  return { snapshot, top: '<div class="reunion">' + tease + store + mount + end() + "</div>", bottom: '<div class="reunion">' + insight + "</div>" };
+}
+function remember([now, labels]) {
+  const el = (id) => document.getElementById(id), wrap = el("keepHere"), last = el("last");
+  const key = "jari.conditions.3";
+  for (const a of document.querySelectorAll(".pick,.addOne")) a.addEventListener("click", () => {
+    const link2 = new URL(a.href), t = el("start")?.value;
+    if (t) link2.searchParams.set("start", t);
+    a.href = link2.href;
+  });
+  const action = () => {
+    const m = el("memory");
+    if (!m) return;
+    wrap.append(m);
+    if (m.hidden) {
+      last.textContent = "이 브라우저에서는 저장을 사용할 수 없습니다.";
+      return;
+    }
+    el("keep").textContent = "이 모임 저장";
+    el("keep").disabled = now.n < 2;
+    el("load").textContent = "이전 조건 적용";
+    const display = () => {
+      last.replaceChildren();
+      const line2 = (t) => {
+        const x = document.createElement("p");
+        x.textContent = t;
+        last.append(x);
+      };
+      const prev = JSON.parse(localStorage.getItem(key) || "null");
+      el("meetTitle").textContent = prev ? "이전 모임" : "모임 저장";
+      if (!prev) return;
+      if (!Array.isArray(prev.first)) {
+        line2("이전 버전은 조건만 저장했습니다.");
+        return;
+      }
+      const describe = (x) => x.first.map(([k, n]) => labels[k] + " " + n + "명").join(" + ") || "전원 대기";
+      const rules = { stock: "사양만", rank: "순위", trend: "주간 우선" };
+      line2("저장 · " + prev.n + "명 / " + prev.duration + "분 / " + (!prev.week ? "사양만" : rules[prev.policy]) + " · " + (prev.week || "자료 없음"));
+      line2(describe(prev));
+      const diff = Object.entries({ n: "인원", age: "최연소", t: "테이블", duration: "시간", ...labels, policy: "기준", include: "고정" }).filter(([k]) => prev[k] !== now[k]).map(([k, t]) => t + " " + [prev[k], now[k]].map((x) => rules[x] || labels[x] || (x === "" ? "없음" : x)).join("→"));
+      line2(diff.length ? "조건 변경 · " + diff.join(", ") : "같은 모임 조건");
+      line2("지금 · " + (now.week || "자료 없음") + " · " + (JSON.stringify(prev.first) === JSON.stringify(now.first) ? "첫 배정 그대로" : describe(now)));
+      if (!now.week || !prev.week) {
+        line2("실측 비교 보류 · 한쪽 자료 없음");
+        return;
+      }
+      if (now.week === prev.week) {
+        line2("같은 측정 주입니다. 새 주차 변화는 아직 비교할 수 없어요.");
+        return;
+      }
+      if (!now.method || prev.method !== now.method || Date.parse(now.week) - Date.parse(prev.week) !== 6048e5) {
+        line2("연속 주차 또는 같은 방법론을 확인할 수 없어 주간 비교를 보류합니다.");
+        return;
+      }
+      line2("저장 당시와 현재의 순위 · 조건이 다르면 배정 차이를 순위 탓으로 볼 수 없습니다.");
+      let matched = 0, model = false;
+      for (const [k, [rank, cells]] of Object.entries(now.measured)) {
+        const past = prev.measured[k];
+        if (!past) continue;
+        matched++;
+        const changes = [];
+        for (const [id, name, n, d] of cells) {
+          if (prev.to !== prev.week || now.to !== now.week || [prev, now].some((x) => Date.parse(x.to) - Date.parse(x.from) !== 18144e5)) continue;
+          const old = past[1].find((c) => c[0] === id && c[1] === name && c[3] === d);
+          if (old) changes.push(name + " " + old[2] + "/" + d + " → " + n + "/" + d);
+        }
+        line2(labels[k] + " " + past[0] + " → " + rank + "위" + (changes.length ? " · " + changes.join(" · ") : ""));
+        if (changes.length) model = true;
+      }
+      if (!matched) line2("공통 후보의 순위 없음");
+      line2(model ? "겹치는 4주 창 비교 · 시작 주 " + prev.from + "~" + prev.to + " / " + now.from + "~" + now.to + " · 단일 주 변화 아님" : "모델 비교 보류");
+      const a = document.createElement("a");
+      a.href = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
+      a.textContent = "GenRank.com 카테고리 ↗";
+      last.append(a);
+    };
+    for (const id of ["keep", "forget"]) el(id).addEventListener("click", () => {
+      try {
+        display();
+      } catch {
+        last.textContent = "이전 기록을 확인할 수 없습니다.";
+      }
+    });
+    try {
+      display();
+    } catch {
+      last.textContent = "저장한 기록을 읽지 못했습니다.";
+    }
+  };
+  document.addEventListener("DOMContentLoaded", action, { once: true });
+}
+var reunionStyle = `<style>
+#result .reunion{font-size:15px;line-height:1.55;overflow-wrap:anywhere;color:#f4f0e6;letter-spacing:-.02em}
+#result .reunion details{border:0;border-bottom:1px solid #344249;background:none;margin:0;padding:0}
+#result .reunion summary,#result .reunion a{min-height:44px;display:flex;align-items:center;color:#90d8d1;cursor:pointer}
+#result .reunion summary:after{content:'＋';margin-left:auto}
+#result .reunion details[open]>summary:after{content:'−'}
+#result .reunion p{font-size:14px;line-height:1.65;margin:8px 0;color:#c1ccd2}
+#result .extra{margin-top:10px;border-top:1px solid #35434b;padding:12px 0 6px;font-size:14px}
+#result .extra>b{display:block;font-size:18px;color:#efd392}
+#result .addOne{font-weight:750;text-decoration:underline;text-underline-offset:4px}
+#result .reunion .pick{display:grid;grid-template-columns:1fr auto;gap:1px 8px;border-top:1px solid #35434b;padding:9px 0;text-decoration:none}
+#result .pick span{font-size:13px;color:#aebbc5}
+#result .pick[aria-current] span:after{content:' · 적용 중';color:#efd392}
+#result .pick b{grid-column:1;font-size:15px;color:#f4f0e6}
+#result .pick em{font:700 18px monospace;grid-column:2;grid-row:1/3}
+#result .reunion ul{list-style:none;padding:0}
+#result .reunion li{display:flex;align-items:center;flex-wrap:wrap;gap:6px;border-bottom:1px solid #263439;font-size:14px}
+#result .reunion li a{margin-right:auto}
+#result #memory{margin:6px 0 10px}#result #memory button{min-height:44px;margin:3px;padding:6px 9px}
+#result #keep{background:#e2c184;color:#101518}
+#result #status{color:#c1ccd2;font-size:13px}
+#result #guest{float:right;font-size:13px;color:#efcf91;position:relative;z-index:1}
+#result #meetTitle{font-size:14px;max-width:112px}
+#result #meet[open] #last{clear:both}
+#result #guestPlan{scroll-margin-top:55px}
+#result #meet[open] #meetTitle:after,#result .receipt[open] summary:after{content:'−'}
+@media(max-width:355px){#result #guest{font-size:12px}#result #meetTitle{max-width:100px}}
+@media print{.reunion{display:none!important}}
+</style>`;
+
 // git:./neon.mjs
 var number = (n) => String(n).padStart(2, "0");
 var escape = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -3243,7 +3412,7 @@ html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 </style>`;
 
 // git:./reality.mjs
-var { catalog: catalog2, choices } = generated_default;
+var { catalog: catalog3, choices } = generated_default;
 var category2 = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 function route(v, present, start, include) {
   const q = new URLSearchParams({ ...v, start });
@@ -3252,17 +3421,17 @@ function route(v, present, start, include) {
   return "/?" + q + "#result";
 }
 function reality(v, present, ev, first, start, plan2, include) {
-  const keys2 = Object.keys(catalog2).filter((k) => ev?.games[k]?.rank > 0).sort((a, b) => ev.games[a].rank - ev.games[b].rank);
-  const cancel = include ? '<a class="undo" href="' + route(v, present, start, "") + '">1회차 ' + catalog2[include].name + " 고정 해제 ×</a>" : "";
+  const keys2 = Object.keys(catalog3).filter((k) => ev?.games[k]?.rank > 0).sort((a, b) => ev.games[a].rank - ev.games[b].rank);
+  const cancel = include ? '<a class="undo" href="' + route(v, present, start, "") + '">1회차 ' + catalog3[include].name + " 고정 해제 ×</a>" : "";
   if (!keys2.length) return cancel + '<div class="weeknote">비교 가능한 순위 자료 없음 · 사양만 적용</div>';
   const n = present.length;
   const shared = sharedModels(ev, keys2);
-  const esc2 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const esc3 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const rate = (c) => 100 * c[2] / c[3];
-  const fmt = (c) => esc2(c[1]) + " " + c[2] + "/" + c[3] + " (" + rate(c).toFixed(1) + "%)";
-  const sets = choices.filter((c) => c[2] <= n && n <= c[3] && c[0].every((k) => catalog2[k].age <= v.age));
+  const fmt = (c) => esc3(c[1]) + " " + c[2] + "/" + c[3] + " (" + rate(c).toFixed(1) + "%)";
+  const sets = choices.filter((c) => c[2] <= n && n <= c[3] && c[0].every((k) => catalog3[k].age <= v.age));
   const results = keys2.map((k) => {
-    const game = catalog2[k], g = ev.games[k];
+    const game = catalog3[k], g = ev.games[k];
     const url = g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category2;
     const hits = [];
     for (const [ks, qty, , , mins] of sets) {
@@ -3270,7 +3439,7 @@ function reality(v, present, ev, first, start, plan2, include) {
       const diff = [];
       if (ks.length > v.t) diff.push(["t", ks.length, "테이블 " + ks.length + "개"]);
       if (mins > v.duration) diff.push(["duration", mins, mins - v.duration + "분 추가"]);
-      for (const [key, count2] of Object.entries(qty)) if (count2 > v[key]) diff.push([key, count2, catalog2[key].name + " " + (count2 - v[key]) + "상자 추가"]);
+      for (const [key, count2] of Object.entries(qty)) if (count2 > v[key]) diff.push([key, count2, catalog3[key].name + " " + (count2 - v[key]) + "상자 추가"]);
       if (diff.length === 0) {
         hits.unshift(null);
         break;
@@ -3284,19 +3453,19 @@ function reality(v, present, ev, first, start, plan2, include) {
     const trial = ok || change ? plan2(next, present, ev, null, k, true).rounds[0] : null;
     const seated = trial?.tables.flatMap((t) => t[1]);
     const verified = !!trial && trial.tables.some((t) => t[0] === k) && seated.length === n && present.every((id) => seated.includes(id));
-    const action = verified && !chosen ? '<a class="try" href="' + route(next, present, start, k) + '"' + (change && keys2.includes(change[0]) ? ' data-box="' + catalog2[change[0]].name + '"' : "") + ">" + (change ? change[2] + " 가정" : game.name + " 포함") + " · 배정 보기 →</a>" : "";
+    const action = verified && !chosen ? '<a class="try" href="' + route(next, present, start, k) + '"' + (change && keys2.includes(change[0]) ? ' data-box="' + catalog3[change[0]].name + '"' : "") + ">" + (change ? change[2] + " 가정" : game.name + " 포함") + " · 배정 보기 →</a>" : "";
     const cells = shared.map((id) => g.cells.find((c) => c[0] === id && c[3] > 0)).sort((a, b) => rate(b) - rate(a));
     const gap = cells.length >= 2 ? rate(cells[0]) - rate(cells.at(-1)) : null;
     const details = gap === null ? "공통 모델 2개 미만 · 차이 계산 제외" : fmt(cells[0]) + " ↔ " + fmt(cells.at(-1)) + " · " + gap.toFixed(1) + "%p";
     const badge = chosen ? "배정됨" : ok ? "배정 가능" : change?.[0] === "duration" ? "전원 배치에 약 " + change[1] + "분 필요" : change?.[0] === "t" ? "테이블 " + change[1] + "개 필요" : reason;
-    const why = verified && !chosen ? '<div class="proof">' + trial.tables.map(([id, ids]) => catalog2[id].name + " " + ids.length + "명").join(" + ") + " · 약 " + trial.b + "분</div>" + action : !ok ? "조건 하나만 바꾼 전원 배치 미확인" : "";
+    const why = verified && !chosen ? '<div class="proof">' + trial.tables.map(([id, ids]) => catalog3[id].name + " " + ids.length + "명").join(" + ") + " · 약 " + trial.b + "분</div>" + action : !ok ? "조건 하나만 바꾼 전원 배치 미확인" : "";
     return { ok, change, verified, action, k, gap, details, cells, url, trial, next, html: '<li><div><a href="' + url + '">' + game.name + " " + g.rank + "위 " + (g.slug ? "↗" : "원문 확인 불가") + "</a> · " + badge + "</div>" + why + '<div class="rates">' + details + "</div></li>" };
   });
   const alt = results.find((r) => r.ok && r.action);
   const peak = results.filter((x) => x.gap !== null).sort((a, b) => b.gap - a.gap)[0];
   const count = results.filter((r) => r.ok).length;
-  const headline = include ? first ? catalog2[include].name + " 포함 " + n + "명 · 약 " + first.b + "분" : "고정 조건에서 전원 배치 불가" : alt ? catalog2[alt.k].name + "도 지금 배정 가능" : count ? "현재 조건에서 " + count + "종 배정 가능" : "현재 조건에 맞는 순위 게임 없음";
-  return cancel + '<div class="gap"><div class="jr-ticket"><div class="eyebrow"><a href="' + category2 + '">GenRank.com ↗</a> · ' + ev.week + ' 시작 주</div><div class="headline">' + headline + "</div><div>등록 8종 중 순위 확인 " + keys2.length + "종 · 현재 배정 가능 " + count + '종</div></div><details id="reality"><summary>탈락 이유와 대안</summary><p>고정 게임을 바꿔 가며 첫 회에 각 게임을 포함해 전원을 다시 배정했습니다. 나이와 인원은 바꾸지 않습니다. 추가 상자는 확보를 가정합니다.</p>' + (peak ? "<p><b>모델 간 언급률 차이 · 공통 모델 " + shared.length + '개</b><br><a href="' + peak.url + '">' + catalog2[peak.k].name + (ev.games[peak.k].slug ? " ↗" : " 원문 확인 불가") + "</a> · " + peak.details + "</p>" + rangeChart(peak.cells, ev.from, ev.to) : "") + "<p>순위는 " + ev.week + " 시작 주, 언급률은 " + ev.from + " ~ " + ev.to + " 시작 주 합산입니다. 한국 베이비 및 키즈 질문에서 모델 간 차이를 비교합니다. 재미나 수요를 뜻하지 않습니다.</p><ul>" + results.map((r) => r.html).join("") + "</ul>같은 모임에서 각 게임을 따로 검증했습니다. 모든 게임을 동시에 할 수 있다는 뜻은 아닙니다.</details></div>";
+  const headline = include ? first ? catalog3[include].name + " 포함 " + n + "명 · 약 " + first.b + "분" : "고정 조건에서 전원 배치 불가" : alt ? catalog3[alt.k].name + "도 지금 배정 가능" : count ? "현재 조건에서 " + count + "종 배정 가능" : "현재 조건에 맞는 순위 게임 없음";
+  return cancel + '<div class="gap"><div class="jr-ticket"><div class="eyebrow"><a href="' + category2 + '">GenRank.com ↗</a> · ' + ev.week + ' 시작 주</div><div class="headline">' + headline + "</div><div>등록 8종 중 순위 확인 " + keys2.length + "종 · 현재 배정 가능 " + count + '종</div></div><details id="reality"><summary>탈락 이유와 대안</summary><p>고정 게임을 바꿔 가며 첫 회에 각 게임을 포함해 전원을 다시 배정했습니다. 나이와 인원은 바꾸지 않습니다. 추가 상자는 확보를 가정합니다.</p>' + (peak ? "<p><b>모델 간 언급률 차이 · 공통 모델 " + shared.length + '개</b><br><a href="' + peak.url + '">' + catalog3[peak.k].name + (ev.games[peak.k].slug ? " ↗" : " 원문 확인 불가") + "</a> · " + peak.details + "</p>" + rangeChart(peak.cells, ev.from, ev.to) : "") + "<p>순위는 " + ev.week + " 시작 주, 언급률은 " + ev.from + " ~ " + ev.to + " 시작 주 합산입니다. 한국 베이비 및 키즈 질문에서 모델 간 차이를 비교합니다. 재미나 수요를 뜻하지 않습니다.</p><ul>" + results.map((r) => r.html).join("") + "</ul>같은 모임에서 각 게임을 따로 검증했습니다. 모든 게임을 동시에 할 수 있다는 뜻은 아닙니다.</details></div>";
 }
 var paper = `<style>
 .weekly b,.gap b{font:700 14px/1.5 "Noto Sans CJK KR",sans-serif;color:var(--ink);letter-spacing:0}
@@ -3322,12 +3491,12 @@ body{padding-bottom:12px}#result>p{margin-bottom:9px}.gap .headline{font-size:18
 </style>`;
 
 // git:./compare-week.mjs
-var { catalog: catalog3 } = generated_default;
+var { catalog: catalog4 } = generated_default;
 var category3 = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var brand2 = (g) => g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category3;
-var names = (t) => t.map(([k]) => catalog3[k].name).join(" · ");
-var delta = (a, b) => b.flatMap(([k, ids], i) => JSON.stringify(a[i]) === JSON.stringify([k, ids]) ? [] : [String.fromCharCode(65 + i) + " 테이블 · " + catalog3[a[i][0]].name + " → " + catalog3[k].name]);
-var line = (l, t) => '<div class="pair"><span>' + l + "</span><b>" + names(t) + "</b></div>";
+var names2 = (t) => t.map(([k]) => catalog4[k].name).join(" · ");
+var delta = (a, b) => b.flatMap(([k, ids], i) => JSON.stringify(a[i]) === JSON.stringify([k, ids]) ? [] : [String.fromCharCode(65 + i) + " 테이블 · " + catalog4[a[i][0]].name + " → " + catalog4[k].name]);
+var line = (l, t) => '<div class="pair"><span>' + l + "</span><b>" + names2(t) + "</b></div>";
 function compare(v, people, ev, first, plan2, stockOnly, start, include, policy) {
   if (!first) return "";
   const simple = plan2(v, people, null).rounds[0].tables;
@@ -3346,9 +3515,9 @@ function compare(v, people, ev, first, plan2, stockOnly, start, include, policy)
   }
   const rows = pool.map((k) => {
     const g = ev.games[k];
-    if (!g) return "<li>" + catalog3[k].name + " · 자료 없음</li>";
+    if (!g) return "<li>" + catalog4[k].name + " · 자료 없음</li>";
     const change = g.prior ? g.prior - g.rank : null;
-    return '<li><a href="' + brand2(g) + '">' + catalog3[k].name + (g.slug ? " ↗" : " 원문 확인 불가") + "</a><span>" + (g.prior || "—") + " → " + g.rank + "위</span><b>" + (change === null ? "이전 없음" : change === 0 ? "유지" : Math.abs(change) + (change > 0 ? " 상승" : " 하락")) + "</b></li>";
+    return '<li><a href="' + brand2(g) + '">' + catalog4[k].name + (g.slug ? " ↗" : " 원문 확인 불가") + "</a><span>" + (g.prior || "—") + " → " + g.rank + "위</span><b>" + (change === null ? "이전 없음" : change === 0 ? "유지" : Math.abs(change) + (change > 0 ? " 상승" : " 하락")) + "</b></li>";
   }).join("");
   const params = new URLSearchParams({ ...v, start });
   for (let i = 1; i <= v.n; i++) if (!people.includes(i)) params.append("away", i);
@@ -3364,10 +3533,10 @@ function compare(v, people, ev, first, plan2, stockOnly, start, include, policy)
   }).join(" → ") + "계단" : live.why;
   return '<div class="weekly"><div class="edition"><a href="' + category3 + '">GenRank.com ↗</a> ' + ev.week + ' 시작 주 · 1회차</div><div class="headline">' + (!trendUsed ? live.count === 1 ? "유일한 조합 · 데이터를 적용해도 같은 자리표" : "판단 보류 · 사양만 적용" : changed.length ? changed.join(" / ") : "데이터를 적용해도 같은 자리표") + "</div><div>" + (trendUsed ? valid ? "사양 기준 → 주간 자료 적용 · " : "사양 기준 → 모델 비교 · " : "") + "현재 " + current + "</div><div>" + summary + '</div><details id="compare"><summary>' + badge + " · 비교 열기</summary>" + history + "<ul><li><span>게임 원문</span><span>" + (ev.previous || "미확인") + "<br>→ " + ev.week + "</span><span>변화</span></li>" + rows + "</ul><b>실제 배정 기준 비교</b>" + line("사양 기준", simple) + line(trendUsed ? "자료 적용" : "사양 유지", live.tables) + "<p>전원 참여 후보 " + live.count + "개 · " + live.why + "</p><p>모델 자료는 " + ev.from + " ~ " + ev.to + " 시작 주를 합산했습니다. 지난주 모델별 자료는 별도 보관하지 않아 주간 언급률 변화는 계산하지 않습니다. 한국 베이비 및 키즈 질문의 AI 언급이며 재미나 수요를 뜻하지 않습니다.</p>" + (trendUsed ? '<a class="apply" href="' + href + '">' + (stockOnly ? valid ? "주간 자료 적용하기" : "모델 비교 적용하기" : "사양 기준으로 다시 짜기") + " →</a>" : "") + "</details></div>";
 }
-function memory(v) {
-  return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>(' + local.toString() + ")(" + JSON.stringify(v) + ")<\/script>";
+function memory(v, snapshot) {
+  return '<div id="memory" hidden><button id="keep">모임 조건 저장</button><button id="load" hidden>불러오기</button><button id="forget" hidden>삭제</button><div id="status" role="status"></div></div><script>(' + local.toString() + ")(" + JSON.stringify([v, snapshot]).replaceAll("<", "\\u003c") + ")<\/script>";
 }
-function local(values) {
+function local([values, snapshot]) {
   const el = (id) => document.getElementById(id), key = "jari.conditions.3";
   for (const apply of document.querySelectorAll(".weekly .apply,.gap .try,.try-now,.undo,.move"))
     apply.onclick = (e) => {
@@ -3384,14 +3553,14 @@ function local(values) {
   const refresh = () => {
     const empty = !localStorage.getItem(key);
     el("load").hidden = el("forget").hidden = empty;
-    msg(empty ? "이 기기에만 저장 · 불참 번호와 시작 시각 제외" : "다음 주에도 저장한 조건을 불러올 수 있어요.");
+    msg(empty ? "이 기기에 조건·첫 배정 인원수·측정값 1건 저장 · 참가자 번호 제외" : "다음 주에도 저장한 조건을 불러올 수 있어요.");
   };
   try {
     refresh();
     el("memory").hidden = false;
     el("keep").onclick = () => {
       try {
-        localStorage.setItem(key, JSON.stringify(values));
+        localStorage.setItem(key, JSON.stringify(snapshot));
         refresh();
         msg("현재 자리표 조건을 이 기기에 저장했습니다.");
       } catch {
@@ -3406,6 +3575,8 @@ function local(values) {
           if (!Number.isInteger(x[k]) || x[k] < Number(e.min || 0) || x[k] > Number(e.max || 4)) throw Error();
           q.set(k, x[k]);
         }
+        if (["stock", "rank", "trend"].includes(x.policy)) q.set("policy", x.policy);
+        if (x.include && Object.hasOwn(values, x.include)) q.set("include", x.include);
         location.assign("/?" + q + "#result");
       } catch {
         msg("저장한 조건을 확인할 수 없습니다.");
@@ -3454,7 +3625,7 @@ header{gap:6px}header a:first-child{font-size:18px;gap:4px}header span{font-size
 var category4 = "products-baby-boardgames";
 var api = "https://www.genrank.com/api/v2/categories/" + category4 + "/";
 var shortlist = ["splendor", "azul", "ticket-to-ride-europe", "dixit-2021-refresh", "carcassonne"];
-var names2 = new Map(shortlist.flatMap((k) => {
+var names3 = new Map(shortlist.flatMap((k) => {
   const g = generated_default.catalog[k];
   return [g.name, ...g.aliases].map((name) => [name.toLowerCase(), k]);
 }));
@@ -3477,7 +3648,7 @@ function pick(ranking) {
   if (!sunday(ranking.week_start) || ranking.category.key !== category4) throw Error();
   const rows = /* @__PURE__ */ new Map();
   for (const row of ranking.rankings) {
-    const k = names2.get(row.name.toLowerCase());
+    const k = names3.get(row.name.toLowerCase());
     if (k) rows.set(k, rows.has(k) ? null : row);
   }
   return shortlist.flatMap((k) => {
@@ -3545,12 +3716,12 @@ async function cached(db, now = Date.now()) {
 }
 
 // git:./worker.mjs
-var { pages, catalog: catalog4, fields, defaults, choices: choices2, intro } = generated_default;
-var keys = Object.keys(catalog4);
+var { pages, catalog: catalog5, fields, defaults, choices: choices2, intro } = generated_default;
+var keys = Object.keys(catalog5);
 var source = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
-var esc = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+var esc2 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 var pad = (n) => String(n).padStart(2, "0");
-var link = (k) => '<a href="/game/' + k + '">' + catalog4[k].name + "</a>";
+var link = (k) => '<a href="/game/' + k + '">' + catalog5[k].name + "</a>";
 var normalized = (ev) => {
   if (!ev?.games || !/^\d{4}-\d{2}-\d{2}$/.test(ev.week) || ![ev.from, ev.to].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) return null;
   const games = {};
@@ -3573,11 +3744,11 @@ var range = (n) => Array.from({ length: n }, (_, i) => i);
 function facts(ev, k) {
   const g = ev?.games[k];
   if (!g) return "선별 근거 없음 · 제품 사양만 사용";
-  const cells = g.cells.map(([, name, n, t]) => esc(name) + " " + n + "/" + t + " (" + (100 * n / t).toFixed(1) + "%)").join(" · ");
+  const cells = g.cells.map(([, name, n, t]) => esc2(name) + " " + n + "/" + t + " (" + (100 * n / t).toFixed(1) + "%)").join(" · ");
   return (g.prior ? g.prior + "위 → " : "이전 근거 없음 → ") + g.rank + "위<sub>" + (cells || "모델 근거 없음") + " · " + ev.from + " ~ " + ev.to + ' 시작 주</sub><sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a>' + (g.slug ? ' · <a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">브랜드 ↗</a>' : " · 원문 확인 불가") + "</sub>";
 }
 function context(ev) {
-  return '<div class="context">' + (ev ? "주 시작일 " + (ev.previous || "미확인") + " → " + ev.week + " KST · 방법론 " + esc(ev.method) + "<br>모델별 합산 자료 · " + ev.from + " ~ " + ev.to + " 시작 주" : "측정 근거 없음 · 제품 사양으로만 배치") + '<br><a href="' + source + '">출처: GenRank.com ↗</a> · <a href="https://www.genrank.com/data/api">API 문서 ↗</a><p>한국 베이비 및 키즈 하위 질문의 AI 언급입니다. 지역 수요와 실제 재미를 측정하지 않습니다.</p></div>';
+  return '<div class="context">' + (ev ? "주 시작일 " + (ev.previous || "미확인") + " → " + ev.week + " KST · 방법론 " + esc2(ev.method) + "<br>모델별 합산 자료 · " + ev.from + " ~ " + ev.to + " 시작 주" : "측정 근거 없음 · 제품 사양으로만 배치") + '<br><a href="' + source + '">출처: GenRank.com ↗</a> · <a href="https://www.genrank.com/data/api">API 문서 ↗</a><p>한국 베이비 및 키즈 하위 질문의 AI 언급입니다. 지역 수요와 실제 재미를 측정하지 않습니다.</p></div>';
 }
 function choose(available, previous, ev, rankKey) {
   let best = -1, pool = [];
@@ -3622,18 +3793,18 @@ function choose(available, previous, ev, rankKey) {
 }
 function plan(v, present, ev, rankKey, include, onlyFirst) {
   const n = present.length, rounds = [];
-  const legal = choices2.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && (!onlyFirst || lo <= n && hi >= n && (!include || needs[include])) && ks.every((k) => catalog4[k].age <= v.age && needs[k] <= v[k]));
+  const legal = choices2.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && (!onlyFirst || lo <= n && hi >= n && (!include || needs[include])) && ks.every((k) => catalog5[k].age <= v.age && needs[k] <= v[k]));
   const feasible = legal.filter((c) => c[2] <= n && n <= c[3]);
   let previous = [], a = 0;
   while (true) {
     const available = feasible.filter((c) => a + c[4] <= v.duration && (!include || a > 0 || c[1][include]));
     if (!available.length) break;
     const [choice, count, why, pool, alternatives] = choose(available, previous, ev, rankKey);
-    const ks = choice[0], sizes = ks.map((k) => catalog4[k].low);
+    const ks = choice[0], sizes = ks.map((k) => catalog5[k].low);
     for (let left = n - choice[2]; left > 0; left--) {
       let j = -1;
       sizes.forEach((s, i) => {
-        if (s < catalog4[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
+        if (s < catalog5[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
       });
       sizes[j]++;
     }
@@ -3671,12 +3842,13 @@ function planner(query, ev, mode) {
     return "/?" + q + "#result";
   };
   const moves = error ? options(v, present, (n) => calculate(n, true).rounds[0], route2) : "";
+  const revisit = reunion(v, present, ev, rounds[0], solve, route2, policy, include);
   const strategy = strategies(v, present, ev, rounds[0], solve, route2, policy);
   const gap = reality(v, present, ev, rounds[0], start, plan, include);
   const report = compare(v, present, ev, rounds[0], solve, stockOnly, start, include, policy);
   const inputs = fields.map(([k, label, lo, hi, unit]) => "<label>" + label + '<span><input type=number name="' + k + '" min=' + lo + " max=" + hi + ' value="' + v[k] + '" required>' + unit + "</span></label>").join("");
   const stock = keys.map((k) => {
-    const g = catalog4[k];
+    const g = catalog5[k];
     return '<div class="line"><div>' + link(k) + "<sub>" + g.low + "–" + g.high + "명 · " + g.age + "세 이상 · 약 " + g.minutes + '분</sub></div><select aria-label="' + g.name + ' 수량" name="' + k + '">' + range(5).map((i) => "<option value=" + i + (v[k] === i ? " selected" : "") + ">" + i + "개</option>").join("") + "</select></div>";
   }).join("");
   const form = controls(v, keys) + (policy === "rank" ? '<input type="hidden" name="policy" value="rank">' : "") + (include ? '<input type="hidden" name="include" value="' + include + '">' : "") + (stockOnly ? '<input type="hidden" name="policy" value="stock">' : "") + '<div class="inputs">' + inputs + "</div><details open><summary>보유 게임 <small>수량 선택</small></summary>" + stock + "</details>";
@@ -3686,13 +3858,13 @@ function planner(query, ev, mode) {
   const nav = rounds.map(({ a, b }, i) => '<a href="#round' + (i + 1) + '">' + (i + 1) + "회 <time>" + a + "–" + b + "분</time></a>").join("");
   const sheet = rounds.map(({ a, b, tables, count, why }, i) => {
     const stations = tables.map(([k, ids], j) => {
-      return table(k, ids, i, j, link(k), catalog4[k].minutes, away.length === 2, catalog4[k], ev?.games[k]?.rank, ev);
+      return table(k, ids, i, j, link(k), catalog5[k].minutes, away.length === 2, catalog5[k], ev?.games[k]?.rank, ev);
     }).join("");
     return '<section id="round' + (i + 1) + '" data-offset="' + a + '"><h2><b>' + pad(i + 1) + "</b> " + a + "–" + b + '분 <button type=button data-sec="' + (b - a) * 60 + '">▷ ' + (b - a) + '분 시작</button></h2><div class="chip-guide">칩 번호는 참가자 번호입니다 · 눌러서 불참 처리</div><div class="tables">' + stations + '</div><div class="reason">전원 참여 후보 ' + count + "개 중 선택 · " + why + (ev && !stockOnly ? '<sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a></sub>' : "") + "</div></section>";
   }).join('<aside><button data-sec="300">↻ 교대 5분</button></aside>');
   return {
     FORM: form,
-    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + (stockOnly ? "사양 기준 선택" : mode) + '">' + verdict(summary, error, present, away, v, moves) + host + "<nav>" + nav + "</nav>" + (!rounds.length ? gap : "") + sheet + strategy + '<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>' + (rounds.length ? gap : "") + (report || '<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>') + memory(v) + '<details class="raw"><summary>사용법과 원자료 · ' + Object.keys(ev?.games || {}).length + "/" + keys.length + "종 순위 확인</summary>" + intro,
+    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + (stockOnly ? "사양 기준 선택" : mode) + '">' + verdict(summary, error, present, away, v, moves) + revisit.top + host + "<nav>" + nav + "</nav>" + (!rounds.length ? gap : "") + sheet + revisit.bottom + strategy + '<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>' + (rounds.length ? gap : "") + (report || '<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>') + memory(v, revisit.snapshot) + '<details class="raw"><summary>사용법과 원자료 · ' + Object.keys(ev?.games || {}).length + "/" + keys.length + "종 순위 확인</summary>" + intro,
     REASONS: "<ul>" + keys.filter((k) => v[k]).map((k) => "<li>" + link(k) + " · " + facts(ev, k) + "</li>").join("") + "</ul>"
   };
 }
@@ -3712,7 +3884,7 @@ var worker_default = {
       const values = { MODE: mode, CONTEXT: context(ev), ...path === "/" ? planner(url.searchParams, ev, mode) : {} };
       let html = pages[path].replaceAll("https://origin.invalid", url.origin);
       if (path === "/") html = html.replace("if(old?.tables) result.scrollIntoView()", 'if(old?.tables||location.search) result.dataset.relocate="yes"').replace("</article></div></main>", "</article></details></div></main>").replace("</head>", skin + paper + "</head>").replace("</body>", dock + "</body>").replace("<main><form", '<main><div class="jr-rail"><div id="jr-clock"></div><details id="jr-setup" open><summary>모임 조건</summary><form').replace("</form>", "</form></details></div>");
-      html = html.replace("</head>", ui + "</head>").replace(/<header><a href="\/"><svg.*?<\/svg>/, '<header><a href="/">' + mark);
+      html = html.replace("</head>", ui + reunionStyle + "</head>").replace(/<header><a href="\/"><svg.*?<\/svg>/, '<header><a href="/">' + mark);
       if (!ev && !path.startsWith("/question/")) html = html.replace("실제 API 연동 미검증", "유효한 실측 캐시 없음");
       if (ev) html = html.replace("<p>실제 API 연동 미검증 ·", "<p>GenRank API 실측 캐시 ·");
       html = html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g, (_, name, k) => k ? facts(ev, k) : values[name]);
@@ -3894,4 +4066,4 @@ var adapter_default = {
 export {
   adapter_default as default
 };
-// END JARI b7125934fd62215496c72e2c1497e6775e6af10f
+// END JARI 29f6177bd938b28e6f4f5a74a7f10cec8fc02384
