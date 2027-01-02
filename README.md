@@ -2,7 +2,11 @@
 
 가족 모임에서 보유한 보드게임별 정원·연령·예상 시간과 테이블 수를 비교해 전원이 참여할 자리를 정합니다. 인원 제약을 충족하는 후보끼리만 주간 순위 변화와 모델별 언급률을 비교합니다. [GenRank.com의 한국 보드게임 및 퍼즐 자료](https://www.genrank.com/ko-kr/c/products-baby-boardgames)는 실제 재미나 수요를 나타내지 않습니다.
 
-## Midnight Lounge Table · v0.5 · 로컬 후보
+## v0.6 · [인원이 한 명 달라져도 되는 최소 가방](V06.md)
+
+[8명, 60분, 다섯 게임으로 시작](https://jari-boardgame.hongsunwoo9307.workers.dev/?duration=60&carcassonne=1&dixit-2021-refresh=1). 인원별 자리표를 펼쳐 보세요. 측정 주에 따라 선택은 달라집니다. 출처: GenRank.com
+
+## v0.5 기능
 
 [한 사람이 더 오면? 검토 방법과 데이터 근거](QA.md)를 먼저 확인하세요.
 

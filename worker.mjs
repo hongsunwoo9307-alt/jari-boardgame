@@ -1,3 +1,4 @@
+import {bag,style} from './bag.mjs'
 import {reunion,reunionStyle} from './reunion.mjs'
 import {options,strategies,sharedModels} from './decisions.mjs'
 import {ui,mark,controls,verdict,table,dock} from './neon.mjs'
@@ -147,7 +148,7 @@ function planner(query,ev,mode){
     }).join('')
     return '<section id="round'+(i+1)+'" data-offset="'+a+'"><h2><b>'+pad(i+1)+'</b> '+a+'–'+b+'분 <button type=button data-sec="'+(b-a)*60+'">▷ '+(b-a)+'분 시작</button></h2><div class="chip-guide">칩 번호는 참가자 번호입니다 · 눌러서 불참 처리</div><div class="tables">'+stations+'</div><div class="reason">전원 참여 후보 '+count+'개 중 선택 · '+why+(ev&&!stockOnly?'<sub class="provenance">'+(ev.previous||'이전 미확인')+' → '+ev.week+' 시작 주 · <a href="'+source+'">GenRank.com ↗</a></sub>':'')+'</div></section>'
   }).join('<aside><button data-sec="300">↻ 교대 5분</button></aside>')
-  return {FORM:form,RESULT:'<div id="result" data-week="'+(ev?.week||'')+'" data-mode="'+(stockOnly?'사양 기준 선택':mode)+'">'+verdict(summary,error,present,away,v,moves)+revisit.top+host+'<nav>'+nav+'</nav>'+(!rounds.length?gap:'')+sheet+revisit.bottom+strategy+'<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>'+(rounds.length?gap:'')+(report||'<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>')+memory(v,revisit.snapshot)+'<details class="raw"><summary>사용법과 원자료 · '+Object.keys(ev?.games||{}).length+'/'+keys.length+'종 순위 확인</summary>'+intro,
+  return {FORM:form,RESULT:'<div id="result" data-week="'+(ev?.week||'')+'" data-mode="'+(stockOnly?'사양 기준 선택':mode)+'">'+verdict(summary,error,present,away,v,moves)+bag(v,present.length,include,ev,policy,(x)=>route(x).replace(/&away=\d+/g,''),rounds[0],query.get('bag'),solve)+revisit.top+host+'<nav>'+nav+'</nav>'+(!rounds.length?gap:'')+sheet+revisit.bottom+strategy+'<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>'+(rounds.length?gap:'')+(report||'<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>')+memory(v,revisit.snapshot)+'<details class="raw"><summary>사용법과 원자료 · '+Object.keys(ev?.games||{}).length+'/'+keys.length+'종 순위 확인</summary>'+intro,
     REASONS:'<ul>'+keys.filter(k=>v[k]).map(k=>'<li>'+link(k)+' · '+facts(ev,k)+'</li>').join('')+'</ul>'}
 }
 export default {
@@ -166,7 +167,7 @@ export default {
       if(path==='/')html=html.replace('if(old?.tables) result.scrollIntoView()', 'if(old?.tables||location.search) result.dataset.relocate="yes"').replace('</article></div></main>','</article></details></div></main>').replace('</head>',skin+paper+'</head>').replace('</body>',dock+'</body>')
         .replace('<main><form','<main><div class="jr-rail"><div id="jr-clock"></div><details id="jr-setup" open><summary>모임 조건</summary><form')
         .replace('</form>','</form></details></div>')
-      html=html.replace('</head>',ui+reunionStyle+'</head>').replace(/<header><a href="\/"><svg.*?<\/svg>/,'<header><a href="/">'+mark)
+      html=html.replace('</head>',ui+style+reunionStyle+'</head>').replace(/<header><a href="\/"><svg.*?<\/svg>/,'<header><a href="/">'+mark)
       if(!ev&&!path.startsWith('/question/'))html=html.replace('실제 API 연동 미검증','유효한 실측 캐시 없음')
       if(ev)html=html.replace('<p>실제 API 연동 미검증 ·','<p>GenRank API 실측 캐시 ·')
       html=html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g,(_,name,k)=>k?facts(ev,k):values[name])
