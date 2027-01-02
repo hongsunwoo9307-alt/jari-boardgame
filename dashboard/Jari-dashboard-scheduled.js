@@ -1,4 +1,4 @@
-// Jari v0.5 | base 29f6177bd938b28e6f4f5a74a7f10cec8fc02384 | fetch + scheduled | weekly comparison
+// Jari v0.6 | base f2f44f4c8205c497ed11cd22e2c953c5c977b36c | fetch + scheduled | weekly comparison
 
 // git:./generated.mjs
 var generated_default = { "pages": { "/": `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2770,9 +2770,87 @@ one-refresh", "ticket-to-ride-europe"], { "carcassonne": 2, "just-one-refresh": 
 -sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml"], { "spot-it-classic-eco-sleeve-ml": 4 }, 8, 32, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 3, "just-one-refresh": 1 }, 9, 31, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 3, "ticket-to-ride-europe": 1 }, 8, 29, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 3, "pandemic": 1 }, 8, 28, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 2 }, 10, 30, 15], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 1, "ticket-to-ride-europe": 1 }, 9, 28, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "just-one-refresh", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "just-one-refresh": 1, "pandemic": 1 }, 9, 27, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 2, "ticket-to-ride-europe": 2 }, 8, 26, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "ticket-to-ride-europe": 1, "pandemic": 1 }, 8, 25, 45], [["spot-it-classic-eco-sleeve-ml", "spot-it-classic-eco-sleeve-ml", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 2, "pandemic": 2 }, 8, 24, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "just-one-refresh"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 3 }, 11, 29, 15], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 2, "ticket-to-ride-europe": 1 }, 10, 27, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "just-one-refresh", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 2, "pandemic": 1 }, 10, 26, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "ticket-to-ride-europe": 2 }, 9, 25, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "ticket-to-ride-europe": 1, "pandemic": 1 }, 9, 24, 45], [["spot-it-classic-eco-sleeve-ml", "just-one-refresh", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "just-one-refresh": 1, "pandemic": 2 }, 9, 23, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 3 }, 8, 23, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 2, "pandemic": 1 }, 8, 22, 45], [["spot-it-classic-eco-sleeve-ml", "ticket-to-ride-europe", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "ticket-to-ride-europe": 1, "pandemic": 2 }, 8, 21, 45], [["spot-it-classic-eco-sleeve-ml", "pandemic", "pandemic", "pandemic"], { "spot-it-classic-eco-sleeve-ml": 1, "pandemic": 3 }, 8, 20, 45], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "just-one-refresh"], { "just-one-refresh": 4 }, 12, 28, 15], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "ticket-to-ride-europe"], { "just-one-refresh": 3, "ticket-to-ride-europe": 1 }, 11, 26, 45], [["just-one-refresh", "just-one-refresh", "just-one-refresh", "pa\
 ndemic"], { "just-one-refresh": 3, "pandemic": 1 }, 11, 25, 45], [["just-one-refresh", "just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "just-one-refresh": 2, "ticket-to-ride-europe": 2 }, 10, 24, 45], [["just-one-refresh", "just-one-refresh", "ticket-to-ride-europe", "pandemic"], { "just-one-refresh": 2, "ticket-to-ride-europe": 1, "pandemic": 1 }, 10, 23, 45], [["just-one-refresh", "just-one-refresh", "pandemic", "pandemic"], { "just-one-refresh": 2, "pandemic": 2 }, 10, 22, 45], [["just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "just-one-refresh": 1, "ticket-to-ride-europe": 3 }, 9, 22, 45], [["just-one-refresh", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "just-one-refresh": 1, "ticket-to-ride-europe": 2, "pandemic": 1 }, 9, 21, 45], [["just-one-refresh", "ticket-to-ride-europe", "pandemic", "pandemic"], { "just-one-refresh": 1, "ticket-to-ride-europe": 1, "pandemic": 2 }, 9, 20, 45], [["just-one-refresh", "pandemic", "pandemic", "pandemic"], { "just-one-refresh": 1, "pandemic": 3 }, 9, 19, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe"], { "ticket-to-ride-europe": 4 }, 8, 20, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic"], { "ticket-to-ride-europe": 3, "pandemic": 1 }, 8, 19, 45], [["ticket-to-ride-europe", "ticket-to-ride-europe", "pandemic", "pandemic"], { "ticket-to-ride-europe": 2, "pandemic": 2 }, 8, 18, 45], [["ticket-to-ride-europe", "pandemic", "pandemic", "pandemic"], { "ticket-to-ride-europe": 1, "pandemic": 3 }, 8, 17, 45], [["pandemic", "pandemic", "pandemic", "pandemic"], { "pandemic": 4 }, 8, 16, 45]], "fields": [["n", "참가 인원", 2, 24, "명"], ["t", "테이블", 1, 4, "개"], ["age", "최연소", 1, 100, "세"], ["duration", "진행 시간", 15, 240, "분"]], "defaults": { "n": 8, "t": 2, "age": 10, "duration": 60, "dixit-2021-refresh": 0, "splendor": 1, "azul": 1, "carcassonne": 0, "spot-it-classic-eco-sleeve-ml": 0, "just-one-refresh": 0, "ticket-to-ride-europe": 1, "pandemic": 0 }, "intro": '<div class="intro"><p>가족 모임에서 누가 어느 테이블에 앉을지 정해 보세요. 인원과 나이, 보유 게임 수량과 시간을 맞춘 뒤 전원이 참여할 수 있는 조합을 비교합니다.</p>\n    <details id="example"><summary>고정 예시 배치표 보기 · 8명, 2테이블</summary>\n    <table><caption>사용법 예시 · 아래 계산 결과와 별개입니다</caption>\n    <thead><tr><th>탁자</th><th>게임</th><th>참가자 번호</th></tr></thead>\n    <tbody><tr><th>A</th><td>스플렌더</td><td>01 · 02 · 03 · 04</td></tr>\n    <tr><th>B</th><td>아줄</td><td>05 · 06 · 07 · 08</td></tr></tbody></table>\n    <p>최연소 10세, 각 1세트, 60분 행사에서 약 45분을 함께 배정한 예시입니다.</p></details></div>' };
 
+// git:./bag.mjs
+var { choices, catalog } = generated_default;
+var name = (k) => catalog[k].name;
+var label = (c) => Object.entries(c[1]).map(([k, m]) => name(k) + (m > 1 ? " ×" + m : "")).join(" + ");
+function pack(v, n, include, ev, policy) {
+  const lo = Math.max(2, n - 1), hi = Math.min(24, n + 1);
+  const valid = choices.filter(([ks, q, min2, max, d]) => min2 <= lo && max >= hi && ks.length <= v.t && d <= v.duration && (!include || q[include]) && ks.every((k) => q[k] <= v[k] && catalog[k].age <= v.age));
+  if (!valid.length) return null;
+  const min = Math.min(...valid.map((c) => c[0].length));
+  const pool = valid.filter((c) => c[0].length === min).sort((a, b) => a[4] - b[4]);
+  const keys2 = [...new Set(pool.flatMap((c) => c[0]))], rank = policy === "rank";
+  const use = !!(policy !== "stock" && pool.length > 1 && keys2.every((k) => ev?.games[k]?.rank && (rank || ev.games[k].prior)));
+  const value = (k) => rank ? -ev.games[k].rank : ev.games[k].prior - ev.games[k].rank;
+  const score = (c) => Object.keys(c[1]).reduce((a, k) => a + value(k), 0) / Object.keys(c[1]).length;
+  const pick2 = use ? pool.reduce((a, b) => score(b) > score(a) ? b : a) : pool[0];
+  return { lo, hi, pick: pick2, pool, min, keys: keys2, use, score };
+}
+function bag(v, n, include, ev, policy, url, r, base, solve) {
+  if (!r) return "";
+  const origin = Number(base);
+  const fixed = origin >= 2 && origin <= 24 && Number.isInteger(origin) && Math.abs(origin - n) <= 1 && v.n === n && pack(v, origin, include, ev, policy);
+  const locked = !!fixed && fixed.min === Object.keys(catalog).reduce((s, k) => s + v[k], 0);
+  const kit = locked ? fixed : pack(v, n, include, ev, policy);
+  if (!kit) return '<div class="bag">한 명 변동까지 같은 상자로는 어려워요 · 아래는 현재 인원 기준</div>';
+  const { lo, hi, pick: pick2, pool, min, keys: keys2, use, score } = kit;
+  const must = keys2.filter((k) => pool.every((c) => c[1][k])).map(name);
+  const title2 = label(pick2), rank = policy === "rank";
+  const stock = pool[0], change = pick2 !== stock;
+  const current = r.tables.reduce((s, [k]) => s + catalog[k].high, 0);
+  const why = pool.length === 1 ? "가능한 최소 구성 한 가지 · 순위 미사용" : !use ? (policy === "stock" ? "사양만 선택" : "공통 실측 부족") + " · 예상 시간, 목록 순" : (change ? "사양만 고르면 " + label(stock) + " → " : "사양과 같은 구성 · ") + (rank ? "평균 순위 " : "평균 순위 변화 ") + (score(stock) * (rank ? -1 : 1)).toFixed(1) + " → " + (score(pick2) * (rank ? -1 : 1)).toFixed(1) + (rank ? "위" : "계단");
+  const proof = use ? '<a href="https://www.genrank.com/ko-kr/c/products-baby-boardgames">출처: GenRank.com ↗</a>측정 · ' + (rank ? "" : ev.previous + " → ") + ev.week + " 시작 주<br>" + keys2.map((k) => name(k) + " " + (rank ? "" : ev.games[k].prior + "→") + ev.games[k].rank + "위").join(" · ") + "<p>한국 키즈 보드게임 AI 언급 순위입니다. 같은 최소 상자 수에서 종목별 " + (rank ? "평균 순위가 앞선" : "평균 상승 폭이 큰") + " 쪽을 고릅니다. 동률이면 예상 시간, 목록 순입니다. 재미나 수요를 뜻하지 않습니다.</p>" : "";
+  const next = { ...v };
+  for (const k of Object.keys(catalog)) next[k] = pick2[1][k] || 0;
+  const nav = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((m) => {
+    const counts = solve({ ...next, n: m }, Array.from({ length: m }, (_, i) => i + 1), null).rounds[0].tables.map(([, ids]) => ids.length).join("+");
+    return '<a href="' + url({ ...next, n: m }).replace("#result", "&bag=" + (locked ? origin : n) + "#result") + '" ' + (locked && n === m ? 'aria-current="true" ' : "") + 'aria-label="' + m + "명 확정, 탁자별 " + counts + '명">' + m + "명<span>" + counts + "</span></a>";
+  }).join("");
+  const state = locked ? "가방 고정 · " + n + "명 확정" : policy === "stock" ? "사양만 선택" : !ev ? "실측 없음 · 사양 적용" : pool.length === 1 ? "유일한 구성 · 순위 미사용" : !use ? "실측 부족 · 사양 적용" : (rank ? "절대 순위" : "주간 변화") + (change ? "로 교체" : " 반영");
+  const status = locked ? '<div role="status">불참 초기화 · 1~' + n + "번 재배정<br>" + r.tables.map(([k, a]) => name(k) + " " + a.length + "명").join(" · ") + "</div>" : use ? '<a class="origin" href="https://www.genrank.com/ko-kr/c/products-baby-boardgames">GenRank.com ↗ · ' + ev.week + " 시작 주</a>" : "";
+  const demo = n === 8 && !v.carcassonne && !v["dixit-2021-refresh"] && !include ? '<a class="trykit" href="/?duration=60&carcassonne=1&dixit-2021-refresh=1#packing">예시 · 8명, 딕싯과 카르카손도 있다면 ↗</a>' : "";
+  const check = pick2[0].map((k, i) => '<label><input type="checkbox">' + name(k) + (pick2[1][k] > 1 ? " #" + (i - pick2[0].indexOf(k) + 1) : "") + "</label>").join("");
+  return '<div class="bag"><div class="cap">챙길 게임  /  ' + lo + "–" + hi + "명 모두 가능 · 1회차</div><strong>" + title2 + '</strong><div class="bagline">' + (current < hi ? "지금 자리표는 " + current + "명까지 · " : "") + "최소 " + min + "상자 · " + state + "</div>" + status + '<details id="packing"><summary>가방 체크 · 인원별 자리표</summary>' + (must.length && pool.length > 1 ? "<p>최소 구성 " + pool.length + "개에 모두 필요한 게임 · " + must.join(", ") + "</p>" : "") + check + '<p>인원 선택 시 이 상자만 사용합니다. 불참은 지우고 1번부터 다시 배정해요. 저장한 모임은 유지됩니다.</p><div class="baglinks">' + nav + "</div>" + (locked ? "" : "<p>" + pool.length + "개 최소 구성 · " + why + "</p>" + proof + demo) + "</details><script>(" + tick.toString() + ")()<\/script></div>";
+}
+function tick() {
+  const el = document.getElementById("packing"), a = [...el.querySelectorAll("input")], s = el.querySelector("summary");
+  const key = "jari.bag.6", id = a.map((x) => x.parentElement.textContent).join("|");
+  if (location.hash === "#packing") {
+    el.open = true;
+    requestAnimationFrame(() => el.scrollIntoView());
+  }
+  const update = () => {
+    s.textContent = "챙김 " + a.filter((x) => x.checked).length + "/" + a.length + " · 인원별 자리표";
+  };
+  try {
+    const old = JSON.parse(localStorage.getItem(key));
+    if (old?.id === id) a.forEach((x, i) => x.checked = old.done[i] === true);
+  } catch {
+  }
+  update();
+  for (const a2 of el.querySelectorAll(".baglinks a")) a2.addEventListener("click", () => {
+    const t = document.getElementById("start")?.value;
+    if (t) {
+      const u = new URL(a2.href);
+      u.searchParams.set("start", t);
+      a2.href = u.href;
+    }
+  });
+  el.onchange = () => {
+    update();
+    try {
+      localStorage.setItem(key, JSON.stringify({ id, done: a.map((x) => x.checked) }));
+    } catch {
+      s.textContent += " · 저장 실패";
+    }
+  };
+}
+var style = "<style>.bag{margin:8px 0;padding:10px 14px 2px;background:#102825;border-left:3px solid #72d9bd;font:14px/1.5 system-ui;color:#edece5;word-break:keep-all;overflow-wrap:anywhere}#packing{scroll-margin-top:160px}.bag p{margin:10px 0}.bag .trykit{border-top:1px solid #59877c;color:#ffda94}.bag .cap{color:#93e0cc;font-weight:700;letter-spacing:.02em}#result .bag strong{border:0;border-radius:0;padding:0;min-height:0;box-shadow:none;display:block;font:800 20px/1.4 system-ui;letter-spacing:-.045em;color:#fff7df}.bagline{color:#cfdbd8}.bag summary{color:#ffda94;cursor:pointer}.bag label,.bag a{display:flex;align-items:center;min-height:44px;gap:10px;color:#fff}.bag label input{width:21px;height:21px;accent-color:#77dfc7}.baglinks{display:flex;gap:6px;flex-wrap:wrap}.baglinks a{flex:1;justify-content:center;background:#f4d597;color:#121c20;font-weight:bold;min-width:64px}.bag :focus-visible{outline:3px solid white;outline-offset:2px}@media print{.bag{background:white;color:black}.bag details{display:none}.bag strong,.bag .cap,.bagline{color:black}}@media(max-width:359px){body header{gap:3px;padding-inline:5px}body header span{white-space:normal;line-height:1.16;max-width:86px}body header a:first-child{font-size:16px}}.bag input:checked{outline:1px solid #7be5d4}.bag label:has(:checked){text-decoration:line-through;color:#83d9c7}.baglinks a{flex-direction:column;gap:0;line-height:1.35;padding:6px 0}.baglinks a[aria-current]{background:#8fe4d2}.baglinks span{font-size:13px}.bag .origin{font-size:13px;color:#9cdaca}.bag [role=status]{margin:6px 0;color:#aff6dc}</style>";
+
 // git:./decisions.mjs
-var { catalog } = generated_default;
-var title = (k) => catalog[k].name;
+var { catalog: catalog2 } = generated_default;
+var title = (k) => catalog2[k].name;
 var safe = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 var category = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var brand = (g, k) => g?.slug ? '<a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">' + title(k) + " ↗</a>" : title(k) + " (원문 확인 불가)";
@@ -2780,25 +2858,25 @@ function verify(v, p, r) {
   if (!r || r.b > v.duration || r.tables.length > v.t) return false;
   const ids = r.tables.flatMap((t) => t[1]), stock = { ...v };
   return ids.length === p.length && new Set(ids).size === p.length && p.every((i) => ids.includes(i)) && r.tables.every(([k, people]) => {
-    const g = catalog[k];
+    const g = catalog2[k];
     return --stock[k] >= 0 && v.age >= g.age && people.length >= g.low && people.length <= g.high && g.minutes <= r.b - r.a;
   });
 }
 function options(v, p, solve, url) {
   if (p.length < 2) return "";
   const list = [];
-  function add(k, n, label) {
+  function add(k, n, label2) {
     const next = { ...v, [k]: n }, r = solve(next);
     if (!verify(next, p, r)) return false;
     const box = k !== "duration";
     if (box && !r.tables.some(([id]) => id === k)) return false;
-    list.push('<a class="move" ' + (box ? 'data-box="' + title(k) + '" ' : "") + 'href="' + url(next) + '"><b>' + label + " →</b><span>" + r.tables.map(([id, ids]) => title(id) + " " + ids.length + "명").join(" + ") + "</span></a>");
+    list.push('<a class="move" ' + (box ? 'data-box="' + title(k) + '" ' : "") + 'href="' + url(next) + '"><b>' + label2 + " →</b><span>" + r.tables.map(([id, ids]) => title(id) + " " + ids.length + "명").join(" + ") + "</span></a>");
     return true;
   }
-  for (const m of [...new Set(Object.values(catalog).map((g) => g.minutes))].sort((a, b) => a - b))
+  for (const m of [...new Set(Object.values(catalog2).map((g) => g.minutes))].sort((a, b) => a - b))
     if (m > v.duration && add("duration", m, "시간 +" + (m - v.duration) + "분 · 약 " + m + "분 적용")) break;
-  for (const owned of [true, false]) for (const k of Object.keys(catalog))
-    if (!!v[k] === owned && v[k] < 4 && catalog[k].age <= v.age && catalog[k].minutes <= v.duration)
+  for (const owned of [true, false]) for (const k of Object.keys(catalog2))
+    if (!!v[k] === owned && v[k] < 4 && catalog2[k].age <= v.age && catalog2[k].minutes <= v.duration)
       add(k, v[k] + 1, (owned ? "보유 종목" : "새 종목") + " · " + title(k) + " 1상자 추가");
   return '<div class="moves">' + (list.length ? "<strong>한 가지만 바꾸면 " + p.length + "명 전원 참여</strong>" + list.slice(0, 3).join("") + (list.length > 3 ? "<details><summary>다른 대안 " + (list.length - 3) + "개</summary>" + list.slice(3).join("") + "</details>" : "") : "시간 연장 또는 한 상자 추가만으로는 부족합니다. 테이블과 인원을 확인하세요.") + "</div>";
 }
@@ -2808,7 +2886,7 @@ function sharedModels(ev, keys2) {
     return t.getUTCDay() === 0 && t.toISOString().slice(0, 10) === d;
   }) || ev.to !== ev.week || Date.parse(ev.to) - Date.parse(ev.from) !== 21 * 864e5) return [];
   const sets = keys2.map((k) => ev.games[k]?.cells || []);
-  return sets[0].filter(([id, name, , d]) => d > 0 && sets.every((s) => s.some((c) => c[0] === id && c[1] === name && c[3] === d))).map((c) => c[0]);
+  return sets[0].filter(([id, name2, , d]) => d > 0 && sets.every((s) => s.some((c) => c[0] === id && c[1] === name2 && c[3] === d))).map((c) => c[0]);
 }
 function modelReport(ev, live) {
   const keys2 = live.pool, models = sharedModels(ev, keys2);
@@ -2826,23 +2904,23 @@ function modelReport(ev, live) {
     rows.push("<li><b>" + safe(cell(keys2[0])[1]) + " · " + (tie ? "공동 1위로 판단 보류" : best.name) + "</b><br>" + keys2.map((k) => title(k) + " " + cell(k)[2] + "/" + cell(k)[3]).join(" · ") + "</li>");
   }
   const total = [...counts.values()].reduce((a, b) => a + b, 0);
-  return '<details class="models"><summary>모델별 재계산 · ' + (total < 2 ? "판단 보류" : counts.size === 1 ? "단독 선택 일치" : "선택이 갈립니다") + " (" + total + "/" + models.length + "개 단독)</summary><p>" + ev.from + " ~ " + ev.to + ' 시작 주 합산 · <a href="' + category + '">GenRank.com ↗</a></p><p>각 모델의 언급률만 썼다면? 조건이 같은 전원 배정 후보별로 서로 다른 게임의 언급률을 단순 평균했습니다. 모델이 직접 고른 자리표가 아닙니다.</p><p>' + models.length + "개 중 단독 선택 " + total + "개 · 동률 " + (models.length - total) + "개</p>" + [...counts].map(([name, n]) => "<div>" + name + " · " + n + "개</div>").join("") + "<ul>" + rows.join("") + "</ul>" + keys2.map((k) => brand(ev.games[k], k)).join(" · ") + "<p>이전 주 모델 자료는 없습니다. 실제 재미·수요·만족도를 측정하지 않습니다.</p></details>";
+  return '<details class="models"><summary>모델별 재계산 · ' + (total < 2 ? "판단 보류" : counts.size === 1 ? "단독 선택 일치" : "선택이 갈립니다") + " (" + total + "/" + models.length + "개 단독)</summary><p>" + ev.from + " ~ " + ev.to + ' 시작 주 합산 · <a href="' + category + '">GenRank.com ↗</a></p><p>각 모델의 언급률만 썼다면? 조건이 같은 전원 배정 후보별로 서로 다른 게임의 언급률을 단순 평균했습니다. 모델이 직접 고른 자리표가 아닙니다.</p><p>' + models.length + "개 중 단독 선택 " + total + "개 · 동률 " + (models.length - total) + "개</p>" + [...counts].map(([name2, n]) => "<div>" + name2 + " · " + n + "개</div>").join("") + "<ul>" + rows.join("") + "</ul>" + keys2.map((k) => brand(ev.games[k], k)).join(" · ") + "<p>이전 주 모델 자료는 없습니다. 실제 재미·수요·만족도를 측정하지 않습니다.</p></details>";
 }
 function strategies(v, p, ev, active, solve, url, policy) {
   if (!active || !ev) return "";
   const plain = solve(v, p, null).rounds[0], live = solve(v, p, ev).rounds[0];
   const complete = live.pool.every((k) => ev.games[k]?.rank);
   const rank = complete ? solve(v, p, ev, "rank").rounds[0] : null;
-  const name = (r) => r.tables.map((t) => title(t[0])).join(" + ");
+  const name2 = (r) => r.tables.map((t) => title(t[0])).join(" + ");
   const diff = (a, b) => b.tables.map(([k], i) => a.tables[i][0] === k ? "" : title(a.tables[i][0]) + " → " + title(k)).filter(Boolean).join(" · ") || "같은 배정";
-  const spare = (r) => r.tables.reduce((sum, [k, ids]) => sum + catalog[k].high - ids.length, 0);
+  const spare = (r) => r.tables.reduce((sum, [k, ids]) => sum + catalog2[k].high - ids.length, 0);
   const reserve = spare(plain) === spare(active) ? "현재 조합 여유 " + spare(active) + "석" : "사양 기준 " + spare(plain) + "석 → 선택한 조합 " + spare(active) + "석 여유";
   const used = live.why.includes("공통 모델");
   const trendLabel = live.count === 1 ? "비교 대상 없음" : live.pool.every((k) => ev.games[k]?.prior) ? "주간 변화" : used ? "모델만 비교" : "근거 부족 · 사양만 적용";
-  return '<div class="strategy"><b>사양 기준과 비교 · ' + diff(plain, active) + "</b><div>" + reserve + "</div><details><summary>선택 기준 바꾸기 · 1회차</summary><p>여유 좌석은 첫 회 공식 최대 인원에서 배정 인원을 뺀 값입니다. 추가 참가자는 나이 등 조건을 다시 확인하세요.</p><p>전원이 앉는 조합 중 테이블 수와 새 종목 수가 같은 " + live.count + "개를 비교합니다. 선택한 기준은 이후 회차에도 적용됩니다.</p>" + [["stock", "사양만", plain], ["rank", "이번 주 순위", rank], ["trend", trendLabel, live]].map(([id, label, r]) => {
+  return '<div class="strategy"><b>사양 기준과 비교 · ' + diff(plain, active) + "</b><div>" + reserve + "</div><details><summary>선택 기준 바꾸기 · 1회차</summary><p>여유 좌석은 첫 회 공식 최대 인원에서 배정 인원을 뺀 값입니다. 추가 참가자는 나이 등 조건을 다시 확인하세요.</p><p>전원이 앉는 조합 중 테이블 수와 새 종목 수가 같은 " + live.count + "개를 비교합니다. 선택한 기준은 이후 회차에도 적용됩니다.</p>" + [["stock", "사양만", plain], ["rank", "이번 주 순위", rank], ["trend", trendLabel, live]].map(([id, label2, r]) => {
     if (id === "trend" && (live.count === 1 || trendLabel.startsWith("근거 부족"))) return "<p>주간 변화 · " + trendLabel + "</p>";
-    if (!verify(v, p, r)) return "<p>" + label + " · 자료 부족</p>";
-    return '<a class="move" href="' + url(v, id) + '"><b>' + label + (id === policy ? " · 선택 중" : " 적용 →") + "</b><span>" + name(r) + " · 여유 " + spare(r) + "석</span></a>";
+    if (!verify(v, p, r)) return "<p>" + label2 + " · 자료 부족</p>";
+    return '<a class="move" href="' + url(v, id) + '"><b>' + label2 + (id === policy ? " · 선택 중" : " 적용 →") + "</b><span>" + name2(r) + " · 여유 " + spare(r) + "석</span></a>";
   }).join("") + (rank && live.count > 1 && !trendLabel.startsWith("근거 부족") ? "<p>순위 → " + trendLabel + " · " + diff(rank, live) + "</p>" : "") + "<p>주간 변화 기준에서 모델 언급률 " + (used ? "사용 · 동률 또는 순위 변화 부족" : "미사용") + " · " + live.why + "</p><div>" + (ev.previous || "이전 없음") + " → " + ev.week + ' 시작 주 · <a href="' + category + '">GenRank.com ↗</a></div>' + live.pool.map((k) => {
     const g = ev.games[k];
     return "<div>" + brand(g, k) + " " + (g ? (g.prior || "—") + " → " + g.rank + "위" : "자료 없음") + "</div>";
@@ -2850,16 +2928,16 @@ function strategies(v, p, ev, active, solve, url, policy) {
 }
 
 // git:./reunion.mjs
-var { catalog: catalog2 } = generated_default;
+var { catalog: catalog3 } = generated_default;
 var cat = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var esc = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-var names = (r) => r.tables.map(([k]) => catalog2[k].name).join(" + ");
-var cap = (r) => r.tables.reduce((a, [k]) => a + catalog2[k].high, 0);
+var names = (r) => r.tables.map(([k]) => catalog3[k].name).join(" + ");
+var cap = (r) => r.tables.reduce((a, [k]) => a + catalog3[k].high, 0);
 var tableData = (r) => r?.tables.map(([k, ids]) => [k, ids.length]) || [];
-var chip = (k, g) => g?.slug ? '<a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">' + catalog2[k].name + " ↗</a>" : catalog2[k].name + " · 원문 미확인";
+var chip = (k, g) => g?.slug ? '<a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">' + catalog3[k].name + " ↗</a>" : catalog3[k].name + " · 원문 미확인";
 function reunion(v, p, ev, r, solve, url, policy, include) {
   const snapshot = { ...v, n: p.length, policy, include, first: tableData(r), week: ev?.week || "", method: ev?.method || "", measured: {}, from: ev?.from, to: ev?.to };
-  const labels = Object.fromEntries(Object.entries(catalog2).map(([k, g]) => [k, g.name]));
+  const labels = Object.fromEntries(Object.entries(catalog3).map(([k, g]) => [k, g.name]));
   const store = '<details id="meet"><summary id="meetTitle">모임 저장</summary><div id="last"></div>';
   const end = () => "<script>(" + remember.toString() + ")(" + JSON.stringify([snapshot, labels]).replaceAll("<", "\\u003c") + ")<\/script>";
   const mount = '<div id="keepHere"></div></details>';
@@ -2873,7 +2951,7 @@ function reunion(v, p, ev, r, solve, url, policy, include) {
     const list = [["stock", "사양만", simple]];
     if (ranked && trend.count > 1) list.push(["rank", "이번 주 순위", solve(v, p, ev, "rank").rounds[0]]);
     if (possible) list.push(["trend", weekly ? "주간 변화" : "공통 모델", trend]);
-    const rows = list.map(([id, label, x]) => '<a class="pick" ' + (id === policy || id === "stock" && !list.some((a) => a[0] === policy) ? 'aria-current="true" ' : "") + 'href="' + url(v, id) + '"><span>' + label + "</span><b>" + names(x) + "</b><em>" + cap(x) + "명</em></a>").join("");
+    const rows = list.map(([id, label2, x]) => '<a class="pick" ' + (id === policy || id === "stock" && !list.some((a) => a[0] === policy) ? 'aria-current="true" ' : "") + 'href="' + url(v, id) + '"><span>' + label2 + "</span><b>" + names(x) + "</b><em>" + cap(x) + "명</em></a>").join("");
     const next = { ...v, n: v.n + 1 }, more = v.n < 24 ? solve(next, [...p, next.n], policy === "stock" ? null : ev, policy === "rank" ? "rank" : null).rounds[0] : null;
     const stays = more && cap(r) > p.length;
     const plus = p.length + 1;
@@ -2958,10 +3036,10 @@ function remember([now, labels]) {
         if (!past) continue;
         matched++;
         const changes = [];
-        for (const [id, name, n, d] of cells) {
+        for (const [id, name2, n, d] of cells) {
           if (prev.to !== prev.week || now.to !== now.week || [prev, now].some((x) => Date.parse(x.to) - Date.parse(x.from) !== 18144e5)) continue;
-          const old = past[1].find((c) => c[0] === id && c[1] === name && c[3] === d);
-          if (old) changes.push(name + " " + old[2] + "/" + d + " → " + n + "/" + d);
+          const old = past[1].find((c) => c[0] === id && c[1] === name2 && c[3] === d);
+          if (old) changes.push(name2 + " " + old[2] + "/" + d + " → " + n + "/" + d);
         }
         line2(labels[k] + " " + past[0] + " → " + rank + "위" + (changes.length ? " · " + changes.join(" · ") : ""));
         if (changes.length) model = true;
@@ -3412,7 +3490,7 @@ html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 </style>`;
 
 // git:./reality.mjs
-var { catalog: catalog3, choices } = generated_default;
+var { catalog: catalog4, choices: choices2 } = generated_default;
 var category2 = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 function route(v, present, start, include) {
   const q = new URLSearchParams({ ...v, start });
@@ -3421,17 +3499,17 @@ function route(v, present, start, include) {
   return "/?" + q + "#result";
 }
 function reality(v, present, ev, first, start, plan2, include) {
-  const keys2 = Object.keys(catalog3).filter((k) => ev?.games[k]?.rank > 0).sort((a, b) => ev.games[a].rank - ev.games[b].rank);
-  const cancel = include ? '<a class="undo" href="' + route(v, present, start, "") + '">1회차 ' + catalog3[include].name + " 고정 해제 ×</a>" : "";
+  const keys2 = Object.keys(catalog4).filter((k) => ev?.games[k]?.rank > 0).sort((a, b) => ev.games[a].rank - ev.games[b].rank);
+  const cancel = include ? '<a class="undo" href="' + route(v, present, start, "") + '">1회차 ' + catalog4[include].name + " 고정 해제 ×</a>" : "";
   if (!keys2.length) return cancel + '<div class="weeknote">비교 가능한 순위 자료 없음 · 사양만 적용</div>';
   const n = present.length;
   const shared = sharedModels(ev, keys2);
   const esc3 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const rate = (c) => 100 * c[2] / c[3];
   const fmt = (c) => esc3(c[1]) + " " + c[2] + "/" + c[3] + " (" + rate(c).toFixed(1) + "%)";
-  const sets = choices.filter((c) => c[2] <= n && n <= c[3] && c[0].every((k) => catalog3[k].age <= v.age));
+  const sets = choices2.filter((c) => c[2] <= n && n <= c[3] && c[0].every((k) => catalog4[k].age <= v.age));
   const results = keys2.map((k) => {
-    const game = catalog3[k], g = ev.games[k];
+    const game = catalog4[k], g = ev.games[k];
     const url = g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category2;
     const hits = [];
     for (const [ks, qty, , , mins] of sets) {
@@ -3439,7 +3517,7 @@ function reality(v, present, ev, first, start, plan2, include) {
       const diff = [];
       if (ks.length > v.t) diff.push(["t", ks.length, "테이블 " + ks.length + "개"]);
       if (mins > v.duration) diff.push(["duration", mins, mins - v.duration + "분 추가"]);
-      for (const [key, count2] of Object.entries(qty)) if (count2 > v[key]) diff.push([key, count2, catalog3[key].name + " " + (count2 - v[key]) + "상자 추가"]);
+      for (const [key, count2] of Object.entries(qty)) if (count2 > v[key]) diff.push([key, count2, catalog4[key].name + " " + (count2 - v[key]) + "상자 추가"]);
       if (diff.length === 0) {
         hits.unshift(null);
         break;
@@ -3453,19 +3531,19 @@ function reality(v, present, ev, first, start, plan2, include) {
     const trial = ok || change ? plan2(next, present, ev, null, k, true).rounds[0] : null;
     const seated = trial?.tables.flatMap((t) => t[1]);
     const verified = !!trial && trial.tables.some((t) => t[0] === k) && seated.length === n && present.every((id) => seated.includes(id));
-    const action = verified && !chosen ? '<a class="try" href="' + route(next, present, start, k) + '"' + (change && keys2.includes(change[0]) ? ' data-box="' + catalog3[change[0]].name + '"' : "") + ">" + (change ? change[2] + " 가정" : game.name + " 포함") + " · 배정 보기 →</a>" : "";
+    const action = verified && !chosen ? '<a class="try" href="' + route(next, present, start, k) + '"' + (change && keys2.includes(change[0]) ? ' data-box="' + catalog4[change[0]].name + '"' : "") + ">" + (change ? change[2] + " 가정" : game.name + " 포함") + " · 배정 보기 →</a>" : "";
     const cells = shared.map((id) => g.cells.find((c) => c[0] === id && c[3] > 0)).sort((a, b) => rate(b) - rate(a));
     const gap = cells.length >= 2 ? rate(cells[0]) - rate(cells.at(-1)) : null;
     const details = gap === null ? "공통 모델 2개 미만 · 차이 계산 제외" : fmt(cells[0]) + " ↔ " + fmt(cells.at(-1)) + " · " + gap.toFixed(1) + "%p";
     const badge = chosen ? "배정됨" : ok ? "배정 가능" : change?.[0] === "duration" ? "전원 배치에 약 " + change[1] + "분 필요" : change?.[0] === "t" ? "테이블 " + change[1] + "개 필요" : reason;
-    const why = verified && !chosen ? '<div class="proof">' + trial.tables.map(([id, ids]) => catalog3[id].name + " " + ids.length + "명").join(" + ") + " · 약 " + trial.b + "분</div>" + action : !ok ? "조건 하나만 바꾼 전원 배치 미확인" : "";
+    const why = verified && !chosen ? '<div class="proof">' + trial.tables.map(([id, ids]) => catalog4[id].name + " " + ids.length + "명").join(" + ") + " · 약 " + trial.b + "분</div>" + action : !ok ? "조건 하나만 바꾼 전원 배치 미확인" : "";
     return { ok, change, verified, action, k, gap, details, cells, url, trial, next, html: '<li><div><a href="' + url + '">' + game.name + " " + g.rank + "위 " + (g.slug ? "↗" : "원문 확인 불가") + "</a> · " + badge + "</div>" + why + '<div class="rates">' + details + "</div></li>" };
   });
   const alt = results.find((r) => r.ok && r.action);
   const peak = results.filter((x) => x.gap !== null).sort((a, b) => b.gap - a.gap)[0];
   const count = results.filter((r) => r.ok).length;
-  const headline = include ? first ? catalog3[include].name + " 포함 " + n + "명 · 약 " + first.b + "분" : "고정 조건에서 전원 배치 불가" : alt ? catalog3[alt.k].name + "도 지금 배정 가능" : count ? "현재 조건에서 " + count + "종 배정 가능" : "현재 조건에 맞는 순위 게임 없음";
-  return cancel + '<div class="gap"><div class="jr-ticket"><div class="eyebrow"><a href="' + category2 + '">GenRank.com ↗</a> · ' + ev.week + ' 시작 주</div><div class="headline">' + headline + "</div><div>등록 8종 중 순위 확인 " + keys2.length + "종 · 현재 배정 가능 " + count + '종</div></div><details id="reality"><summary>탈락 이유와 대안</summary><p>고정 게임을 바꿔 가며 첫 회에 각 게임을 포함해 전원을 다시 배정했습니다. 나이와 인원은 바꾸지 않습니다. 추가 상자는 확보를 가정합니다.</p>' + (peak ? "<p><b>모델 간 언급률 차이 · 공통 모델 " + shared.length + '개</b><br><a href="' + peak.url + '">' + catalog3[peak.k].name + (ev.games[peak.k].slug ? " ↗" : " 원문 확인 불가") + "</a> · " + peak.details + "</p>" + rangeChart(peak.cells, ev.from, ev.to) : "") + "<p>순위는 " + ev.week + " 시작 주, 언급률은 " + ev.from + " ~ " + ev.to + " 시작 주 합산입니다. 한국 베이비 및 키즈 질문에서 모델 간 차이를 비교합니다. 재미나 수요를 뜻하지 않습니다.</p><ul>" + results.map((r) => r.html).join("") + "</ul>같은 모임에서 각 게임을 따로 검증했습니다. 모든 게임을 동시에 할 수 있다는 뜻은 아닙니다.</details></div>";
+  const headline = include ? first ? catalog4[include].name + " 포함 " + n + "명 · 약 " + first.b + "분" : "고정 조건에서 전원 배치 불가" : alt ? catalog4[alt.k].name + "도 지금 배정 가능" : count ? "현재 조건에서 " + count + "종 배정 가능" : "현재 조건에 맞는 순위 게임 없음";
+  return cancel + '<div class="gap"><div class="jr-ticket"><div class="eyebrow"><a href="' + category2 + '">GenRank.com ↗</a> · ' + ev.week + ' 시작 주</div><div class="headline">' + headline + "</div><div>등록 8종 중 순위 확인 " + keys2.length + "종 · 현재 배정 가능 " + count + '종</div></div><details id="reality"><summary>탈락 이유와 대안</summary><p>고정 게임을 바꿔 가며 첫 회에 각 게임을 포함해 전원을 다시 배정했습니다. 나이와 인원은 바꾸지 않습니다. 추가 상자는 확보를 가정합니다.</p>' + (peak ? "<p><b>모델 간 언급률 차이 · 공통 모델 " + shared.length + '개</b><br><a href="' + peak.url + '">' + catalog4[peak.k].name + (ev.games[peak.k].slug ? " ↗" : " 원문 확인 불가") + "</a> · " + peak.details + "</p>" + rangeChart(peak.cells, ev.from, ev.to) : "") + "<p>순위는 " + ev.week + " 시작 주, 언급률은 " + ev.from + " ~ " + ev.to + " 시작 주 합산입니다. 한국 베이비 및 키즈 질문에서 모델 간 차이를 비교합니다. 재미나 수요를 뜻하지 않습니다.</p><ul>" + results.map((r) => r.html).join("") + "</ul>같은 모임에서 각 게임을 따로 검증했습니다. 모든 게임을 동시에 할 수 있다는 뜻은 아닙니다.</details></div>";
 }
 var paper = `<style>
 .weekly b,.gap b{font:700 14px/1.5 "Noto Sans CJK KR",sans-serif;color:var(--ink);letter-spacing:0}
@@ -3491,11 +3569,11 @@ body{padding-bottom:12px}#result>p{margin-bottom:9px}.gap .headline{font-size:18
 </style>`;
 
 // git:./compare-week.mjs
-var { catalog: catalog4 } = generated_default;
+var { catalog: catalog5 } = generated_default;
 var category3 = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var brand2 = (g) => g.slug ? "https://www.genrank.com/ko-kr/e/" + encodeURIComponent(g.slug) : category3;
-var names2 = (t) => t.map(([k]) => catalog4[k].name).join(" · ");
-var delta = (a, b) => b.flatMap(([k, ids], i) => JSON.stringify(a[i]) === JSON.stringify([k, ids]) ? [] : [String.fromCharCode(65 + i) + " 테이블 · " + catalog4[a[i][0]].name + " → " + catalog4[k].name]);
+var names2 = (t) => t.map(([k]) => catalog5[k].name).join(" · ");
+var delta = (a, b) => b.flatMap(([k, ids], i) => JSON.stringify(a[i]) === JSON.stringify([k, ids]) ? [] : [String.fromCharCode(65 + i) + " 테이블 · " + catalog5[a[i][0]].name + " → " + catalog5[k].name]);
 var line = (l, t) => '<div class="pair"><span>' + l + "</span><b>" + names2(t) + "</b></div>";
 function compare(v, people, ev, first, plan2, stockOnly, start, include, policy) {
   if (!first) return "";
@@ -3515,9 +3593,9 @@ function compare(v, people, ev, first, plan2, stockOnly, start, include, policy)
   }
   const rows = pool.map((k) => {
     const g = ev.games[k];
-    if (!g) return "<li>" + catalog4[k].name + " · 자료 없음</li>";
+    if (!g) return "<li>" + catalog5[k].name + " · 자료 없음</li>";
     const change = g.prior ? g.prior - g.rank : null;
-    return '<li><a href="' + brand2(g) + '">' + catalog4[k].name + (g.slug ? " ↗" : " 원문 확인 불가") + "</a><span>" + (g.prior || "—") + " → " + g.rank + "위</span><b>" + (change === null ? "이전 없음" : change === 0 ? "유지" : Math.abs(change) + (change > 0 ? " 상승" : " 하락")) + "</b></li>";
+    return '<li><a href="' + brand2(g) + '">' + catalog5[k].name + (g.slug ? " ↗" : " 원문 확인 불가") + "</a><span>" + (g.prior || "—") + " → " + g.rank + "위</span><b>" + (change === null ? "이전 없음" : change === 0 ? "유지" : Math.abs(change) + (change > 0 ? " 상승" : " 하락")) + "</b></li>";
   }).join("");
   const params = new URLSearchParams({ ...v, start });
   for (let i = 1; i <= v.n; i++) if (!people.includes(i)) params.append("away", i);
@@ -3627,7 +3705,7 @@ var api = "https://www.genrank.com/api/v2/categories/" + category4 + "/";
 var shortlist = ["splendor", "azul", "ticket-to-ride-europe", "dixit-2021-refresh", "carcassonne"];
 var names3 = new Map(shortlist.flatMap((k) => {
   const g = generated_default.catalog[k];
-  return [g.name, ...g.aliases].map((name) => [name.toLowerCase(), k]);
+  return [g.name, ...g.aliases].map((name2) => [name2.toLowerCase(), k]);
 }));
 var dayMs = 864e5;
 var offset = 9 * 36e5;
@@ -3716,12 +3794,12 @@ async function cached(db, now = Date.now()) {
 }
 
 // git:./worker.mjs
-var { pages, catalog: catalog5, fields, defaults, choices: choices2, intro } = generated_default;
-var keys = Object.keys(catalog5);
+var { pages, catalog: catalog6, fields, defaults, choices: choices3, intro } = generated_default;
+var keys = Object.keys(catalog6);
 var source = "https://www.genrank.com/ko-kr/c/products-baby-boardgames";
 var esc2 = (x) => String(x).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 var pad = (n) => String(n).padStart(2, "0");
-var link = (k) => '<a href="/game/' + k + '">' + catalog5[k].name + "</a>";
+var link = (k) => '<a href="/game/' + k + '">' + catalog6[k].name + "</a>";
 var normalized = (ev) => {
   if (!ev?.games || !/^\d{4}-\d{2}-\d{2}$/.test(ev.week) || ![ev.from, ev.to].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))) return null;
   const games = {};
@@ -3744,7 +3822,7 @@ var range = (n) => Array.from({ length: n }, (_, i) => i);
 function facts(ev, k) {
   const g = ev?.games[k];
   if (!g) return "선별 근거 없음 · 제품 사양만 사용";
-  const cells = g.cells.map(([, name, n, t]) => esc2(name) + " " + n + "/" + t + " (" + (100 * n / t).toFixed(1) + "%)").join(" · ");
+  const cells = g.cells.map(([, name2, n, t]) => esc2(name2) + " " + n + "/" + t + " (" + (100 * n / t).toFixed(1) + "%)").join(" · ");
   return (g.prior ? g.prior + "위 → " : "이전 근거 없음 → ") + g.rank + "위<sub>" + (cells || "모델 근거 없음") + " · " + ev.from + " ~ " + ev.to + ' 시작 주</sub><sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a>' + (g.slug ? ' · <a href="https://www.genrank.com/ko-kr/e/' + encodeURIComponent(g.slug) + '">브랜드 ↗</a>' : " · 원문 확인 불가") + "</sub>";
 }
 function context(ev) {
@@ -3764,7 +3842,7 @@ function choose(available, previous, ev, rankKey) {
   const alternatives = pool, count = pool.length, notes = [];
   const all = [...new Set(pool.flatMap((c) => c[0]))];
   const g = ev?.games || {};
-  function use(label, values) {
+  function use(label2, values) {
     if (pool.length < 2) return;
     const scores = pool.map((c) => {
       const ks = Object.keys(c[1]);
@@ -3772,7 +3850,7 @@ function choose(available, previous, ev, rankKey) {
     });
     const high = Math.max(...scores);
     pool = pool.filter((_, i) => Math.abs(scores[i] - high) < 1e-10);
-    notes.push((rankKey ? "평균 순위 " + (-high).toFixed(1) + "위" : label + " " + high.toFixed(1) + (label.includes("모델") ? "%" : "계단")) + (pool.length === 1 ? " 우선" : " 동률"));
+    notes.push((rankKey ? "평균 순위 " + (-high).toFixed(1) + "위" : label2 + " " + high.toFixed(1) + (label2.includes("모델") ? "%" : "계단")) + (pool.length === 1 ? " 우선" : " 동률"));
   }
   if (rankKey && all.every((k) => g[k]?.[rankKey])) use("순위", Object.fromEntries(all.map((k) => [k, -g[k][rankKey]])));
   else if (!rankKey && all.every((k) => g[k]?.prior)) use("평균 순위 변화", Object.fromEntries(all.map((k) => [k, g[k].prior - g[k].rank])));
@@ -3793,18 +3871,18 @@ function choose(available, previous, ev, rankKey) {
 }
 function plan(v, present, ev, rankKey, include, onlyFirst) {
   const n = present.length, rounds = [];
-  const legal = choices2.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && (!onlyFirst || lo <= n && hi >= n && (!include || needs[include])) && ks.every((k) => catalog5[k].age <= v.age && needs[k] <= v[k]));
+  const legal = choices3.filter(([ks, needs, lo, hi, d]) => ks.length <= v.t && d <= v.duration && (!onlyFirst || lo <= n && hi >= n && (!include || needs[include])) && ks.every((k) => catalog6[k].age <= v.age && needs[k] <= v[k]));
   const feasible = legal.filter((c) => c[2] <= n && n <= c[3]);
   let previous = [], a = 0;
   while (true) {
     const available = feasible.filter((c) => a + c[4] <= v.duration && (!include || a > 0 || c[1][include]));
     if (!available.length) break;
     const [choice, count, why, pool, alternatives] = choose(available, previous, ev, rankKey);
-    const ks = choice[0], sizes = ks.map((k) => catalog5[k].low);
+    const ks = choice[0], sizes = ks.map((k) => catalog6[k].low);
     for (let left = n - choice[2]; left > 0; left--) {
       let j = -1;
       sizes.forEach((s, i) => {
-        if (s < catalog5[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
+        if (s < catalog6[ks[i]].high && (j < 0 || s < sizes[j])) j = i;
       });
       sizes[j]++;
     }
@@ -3846,9 +3924,9 @@ function planner(query, ev, mode) {
   const strategy = strategies(v, present, ev, rounds[0], solve, route2, policy);
   const gap = reality(v, present, ev, rounds[0], start, plan, include);
   const report = compare(v, present, ev, rounds[0], solve, stockOnly, start, include, policy);
-  const inputs = fields.map(([k, label, lo, hi, unit]) => "<label>" + label + '<span><input type=number name="' + k + '" min=' + lo + " max=" + hi + ' value="' + v[k] + '" required>' + unit + "</span></label>").join("");
+  const inputs = fields.map(([k, label2, lo, hi, unit]) => "<label>" + label2 + '<span><input type=number name="' + k + '" min=' + lo + " max=" + hi + ' value="' + v[k] + '" required>' + unit + "</span></label>").join("");
   const stock = keys.map((k) => {
-    const g = catalog5[k];
+    const g = catalog6[k];
     return '<div class="line"><div>' + link(k) + "<sub>" + g.low + "–" + g.high + "명 · " + g.age + "세 이상 · 약 " + g.minutes + '분</sub></div><select aria-label="' + g.name + ' 수량" name="' + k + '">' + range(5).map((i) => "<option value=" + i + (v[k] === i ? " selected" : "") + ">" + i + "개</option>").join("") + "</select></div>";
   }).join("");
   const form = controls(v, keys) + (policy === "rank" ? '<input type="hidden" name="policy" value="rank">' : "") + (include ? '<input type="hidden" name="include" value="' + include + '">' : "") + (stockOnly ? '<input type="hidden" name="policy" value="stock">' : "") + '<div class="inputs">' + inputs + "</div><details open><summary>보유 게임 <small>수량 선택</small></summary>" + stock + "</details>";
@@ -3858,13 +3936,13 @@ function planner(query, ev, mode) {
   const nav = rounds.map(({ a, b }, i) => '<a href="#round' + (i + 1) + '">' + (i + 1) + "회 <time>" + a + "–" + b + "분</time></a>").join("");
   const sheet = rounds.map(({ a, b, tables, count, why }, i) => {
     const stations = tables.map(([k, ids], j) => {
-      return table(k, ids, i, j, link(k), catalog5[k].minutes, away.length === 2, catalog5[k], ev?.games[k]?.rank, ev);
+      return table(k, ids, i, j, link(k), catalog6[k].minutes, away.length === 2, catalog6[k], ev?.games[k]?.rank, ev);
     }).join("");
     return '<section id="round' + (i + 1) + '" data-offset="' + a + '"><h2><b>' + pad(i + 1) + "</b> " + a + "–" + b + '분 <button type=button data-sec="' + (b - a) * 60 + '">▷ ' + (b - a) + '분 시작</button></h2><div class="chip-guide">칩 번호는 참가자 번호입니다 · 눌러서 불참 처리</div><div class="tables">' + stations + '</div><div class="reason">전원 참여 후보 ' + count + "개 중 선택 · " + why + (ev && !stockOnly ? '<sub class="provenance">' + (ev.previous || "이전 미확인") + " → " + ev.week + ' 시작 주 · <a href="' + source + '">GenRank.com ↗</a></sub>' : "") + "</div></section>";
   }).join('<aside><button data-sec="300">↻ 교대 5분</button></aside>');
   return {
     FORM: form,
-    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + (stockOnly ? "사양 기준 선택" : mode) + '">' + verdict(summary, error, present, away, v, moves) + revisit.top + host + "<nav>" + nav + "</nav>" + (!rounds.length ? gap : "") + sheet + revisit.bottom + strategy + '<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>' + (rounds.length ? gap : "") + (report || '<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>') + memory(v, revisit.snapshot) + '<details class="raw"><summary>사용법과 원자료 · ' + Object.keys(ev?.games || {}).length + "/" + keys.length + "종 순위 확인</summary>" + intro,
+    RESULT: '<div id="result" data-week="' + (ev?.week || "") + '" data-mode="' + (stockOnly ? "사양 기준 선택" : mode) + '">' + verdict(summary, error, present, away, v, moves) + bag(v, present.length, include, ev, policy, (x) => route2(x).replace(/&away=\d+/g, ""), rounds[0], query.get("bag"), solve) + revisit.top + host + "<nav>" + nav + "</nav>" + (!rounds.length ? gap : "") + sheet + revisit.bottom + strategy + '<div class="jr-jump"><a href="#result">자리표</a><a href="#compare">주간 비교</a></div>' + (rounds.length ? gap : "") + (report || '<div id="compare" class="weeknote">전원 배치가 가능해야 주간 자리표를 비교할 수 있습니다.</div>') + memory(v, revisit.snapshot) + '<details class="raw"><summary>사용법과 원자료 · ' + Object.keys(ev?.games || {}).length + "/" + keys.length + "종 순위 확인</summary>" + intro,
     REASONS: "<ul>" + keys.filter((k) => v[k]).map((k) => "<li>" + link(k) + " · " + facts(ev, k) + "</li>").join("") + "</ul>"
   };
 }
@@ -3884,10 +3962,10 @@ var worker_default = {
       const values = { MODE: mode, CONTEXT: context(ev), ...path === "/" ? planner(url.searchParams, ev, mode) : {} };
       let html = pages[path].replaceAll("https://origin.invalid", url.origin);
       if (path === "/") html = html.replace("if(old?.tables) result.scrollIntoView()", 'if(old?.tables||location.search) result.dataset.relocate="yes"').replace("</article></div></main>", "</article></details></div></main>").replace("</head>", skin + paper + "</head>").replace("</body>", dock + "</body>").replace("<main><form", '<main><div class="jr-rail"><div id="jr-clock"></div><details id="jr-setup" open><summary>모임 조건</summary><form').replace("</form>", "</form></details></div>");
-      html = html.replace("</head>", ui + reunionStyle + "</head>").replace(/<header><a href="\/"><svg.*?<\/svg>/, '<header><a href="/">' + mark);
+      html = html.replace("</head>", ui + style + reunionStyle + "</head>").replace(/<header><a href="\/"><svg.*?<\/svg>/, '<header><a href="/">' + mark);
       if (!ev && !path.startsWith("/question/")) html = html.replace("실제 API 연동 미검증", "유효한 실측 캐시 없음");
       if (ev) html = html.replace("<p>실제 API 연동 미검증 ·", "<p>GenRank API 실측 캐시 ·");
-      html = html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g, (_, name, k) => k ? facts(ev, k) : values[name]);
+      html = html.replace(/@@([A-Z]+)(?::([a-z0-9-]+))?@@/g, (_, name2, k) => k ? facts(ev, k) : values[name2]);
       if (path === "/") html = html.replace(/<summary>모임 조건<\/summary>(<form[^>]*>.*?)<div class="jr-values">(.*?)<\/div>/, "<summary>모임 조건 $2</summary>$1");
       return send(html);
     } catch {
@@ -4066,4 +4144,4 @@ var adapter_default = {
 export {
   adapter_default as default
 };
-// END JARI 29f6177bd938b28e6f4f5a74a7f10cec8fc02384
+// END JARI f2f44f4c8205c497ed11cd22e2c953c5c977b36c

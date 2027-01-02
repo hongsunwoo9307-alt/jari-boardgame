@@ -5,12 +5,13 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-const pin='29f6177bd938b28e6f4f5a74a7f10cec8fc02384'
+const pin='f2f44f4c8205c497ed11cd22e2c953c5c977b36c'
 const cwd=resolve(process.argv[2]||'..')
 const hashes={
+  "worker.mjs": "34749aa1961c5413662a5a674b895301280e1e10b634fe0b94a450327338033f",
+  "bag.mjs": "11872afa1bbccecd69afdd032480236d5a1ec7538a5c8dd577207708a694d466",
   "reunion.mjs": "4d16f4723cdb56471b7fc0992de733f388cb88e9d4830c24d79d6015bfbb77ef",
   "decisions.mjs": "47b3da28d0897cbeaa676092af23bd1b3163cec2ab3ec890c19d645cda379c67",
-  "worker.mjs": "ce0eb8f0ddb0a6da8e3a58e3bccbeb7d499698145b28ddbebc5a05b7f45cc609",
   "compare-week.mjs": "c3b54ec82284113a37d39c46235c8396f1cf67b4a2c586e4f5a1c4d0907b1ba8",
   "reality.mjs": "4a6198f8637f2c2d13a20b70d1fc64cb86b26ee4670b6b4e01cda6664fe1b2bb",
   "generated.mjs": "f3d643891ddcaa9c040e2da837b6741eb17594fd8ce763ac6abae1d3e4a6a586",
@@ -73,7 +74,7 @@ const output=await build({
     b.onLoad({filter:/.*/,namespace:'git'},({path})=>({contents:files.get(path),loader:'js'}))
   }}],
   bundle:true,format:'esm',charset:'utf8',write:false,legalComments:'none',lineLimit:4096,
-  banner:{js:'// Jari v0.5 | base '+pin+' | fetch + scheduled | weekly comparison'},
+  banner:{js:'// Jari v0.6 | base '+pin+' | fetch + scheduled | weekly comparison'},
   footer:{js:'// END JARI '+pin}
 })
 const bytes=output.outputFiles[0].contents
